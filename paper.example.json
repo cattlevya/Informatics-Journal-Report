@@ -1,0 +1,94 @@
+{
+  "language": "id",
+  "article_type": "research",
+  "journal": {
+    "volume": "x",
+    "number": "x",
+    "month": "",
+    "year": "2026",
+    "page_start": 1,
+    "page_end": "xx",
+    "doi": "10.52436/1.jutif.x.x.xxx"
+  },
+  "title": "Quality Assessment of Enterprise Assessment Platform Using Behavior-Driven Development and ISO/IEC 25010",
+  "authors": [
+    {"name": "First Author", "affil": [1], "corresponding": true},
+    {"name": "Second Author", "affil": [1]},
+    {"name": "Third Author", "affil": [1]}
+  ],
+  "affiliations": [
+    {"ids": [1], "text": "Department of Informatics, Universitas Jenderal Soedirman, Indonesia"}
+  ],
+  "email": "author@mhs.unsoed.ac.id",
+  "phone": "081234567890",
+  "dates": {
+    "received": "October 15, 2026"
+  },
+  "abstract": "Reliability and functional correctness of enterprise asset management systems represent critical factors in ensuring high operational availability. This study presents a rigorous software quality assurance framework for an industrial assessment platform based on Behavior-Driven Development (BDD) and the ISO/IEC 25010 international standard. Automated acceptance test suites were designed across critical functional workflows, encompassing automated health index calculation, authentication mechanisms, and sensor diagnostics. Empirical evaluations across functional suitability, performance efficiency, and usability dimensions demonstrate 100% test scenario pass rates and high user acceptance scores. The findings substantiate the efficacy of incorporating BDD specifications to eliminate defect propagation in mission-critical industrial software systems.",
+  "keywords": [
+    "Behavior-driven development",
+    "Enterprise platform",
+    "ISO/IEC 25010",
+    "Quality assurance",
+    "Software testing",
+    "Usability"
+  ],
+  "body": [
+    {"type": "h1", "text": "Pendahuluan"},
+    {"type": "p",  "text": "Infrastruktur teknologi informasi pada sektor ketenagalistrikan dan manufaktur modern menuntut tingkat keandalan dan stabilitas sistem yang sangat tinggi [@ref1]. Pengujian perangkat lunak berbasis spesifikasi fungsional konvensional kerap menghadapi tantangan komunikasi antara tim rekayasa, analis bisnis, dan penguji mutu [@ref2]. Oleh karena itu, pendekatan *Behavior-Driven Development* (BDD) diterapkan untuk menjembatani komunikasi antarpemangku kepentingan melalui sintaks terstruktur *Given-When-Then* [@ref3]."},
+    {"type": "h1", "text": "Metode"},
+    {"type": "p",  "text": "Tahapan pengujian mengacu pada model evaluasi standar ISO/IEC 25010 yang mencakup pengujian fungsional (*functional suitability*), efisiensi kinerja (*performance efficiency*), dan kebergunaan (*usability*) [@ref1]. Skor rata-rata dihitung menggunakan Persamaan {eq:eq1}."},
+    {"type": "equation", "id": "eq1", "latex": "\\bar{x} = \\frac{1}{n} \\sum_{i=1}^{n} x_i"},
+    {"type": "p",  "text": "Sebagaimana dirangkum pada Tabel {tab:tab1}, seluruh dimensi pengujian dievaluasi menggunakan kriteria kelayakan terstandar."},
+    {
+      "type": "table",
+      "id": "tab1",
+      "caption": "Hasil evaluasi skor pengujian *usability* sistem",
+      "header": ["No", "Aspek Evaluasi (*Usability Dimension*)", "Skor Rata-Rata", "Status Kelayakan (*Acceptability*)"],
+      "rows": [
+        ["1", "*Learnability* dan Kemudahan Antarmuka", "88.50", "*Acceptable* (*Good*)"],
+        ["2", "*Operability* Alur Verifikasi", "91.20", "*Acceptable* (*Excellent*)"],
+        ["3", "*Error Tolerance* dan Pencegahan Kesalahan", "87.40", "*Acceptable* (*Good*)"],
+        ["4", "Rata-rata keseluruhan (*Overall Usability Score*)", "89.03", "*Acceptable* (*Good*)"]
+      ],
+      "col_widths": [700, 4370, 1800, 2200],
+      "align": ["center", "left", "center", "center"],
+      "font_size": 10,
+      "header_bold": true
+    },
+    {"type": "h1", "text": "Hasil"},
+    {"type": "p",  "text": "Eksekusi skenario uji otomatis BDD menunjukkan tingkat keberhasilan 100% dari seluruh *test case* yang didefinisikan. Tidak ditemukan regresi fungsional selama pengujian siklus integrasi."},
+    {"type": "h1", "text": "Pembahasan"},
+    {"type": "p",  "text": "Hasil pengujian membuktikan bahwa penerapan BDD secara signifikan meningkatkan visibilitas spesifikasi kebutuhan perangkat lunak dibandingkan pengujian *black-box* manual konvensional [@ref2, @ref3]."},
+    {"type": "h1", "text": "Kesimpulan"},
+    {"type": "p",  "text": "Penelitian ini berhasil membuktikan efektivitas kombinasi BDD dan standar ISO/IEC 25010 dalam memvalidasi kualitas platform asesmen industri. Pengujian otomatis mampu menjamin akurasi logika diagnostik secara konsisten."}
+  ],
+  "conflict_of_interest": "The authors declare that there is no conflict of interest regarding the publication of this manuscript.",
+  "acknowledgement": "Penulis menyampaikan terima kasih kepada Jurusan Informatika, Fakultas Teknik, Universitas Jenderal Soedirman atas dukungan fasilitas akademik yang diberikan.",
+  "references": [
+    {
+      "key": "ref1",
+      "type": "journal",
+      "self": false,
+      "text": "A. B. Sutanto and C. D. Pratama, “Quality evaluation of web-based applications using ISO/IEC 25010,” *Journal of Software Engineering*, vol. 12, no. 2, pp. 110–120, 2023, doi: 10.1234/jse.2023.012."
+    },
+    {
+      "key": "ref2",
+      "type": "journal",
+      "self": false,
+      "text": "E. F. Nugroho, “Automated testing in continuous integration environments,” *IEEE Transactions on Software Engineering*, vol. 49, no. 4, pp. 1500–1512, 2024, doi: 10.1109/TSE.2024.004."
+    },
+    {
+      "key": "ref3",
+      "type": "journal",
+      "self": false,
+      "text": "R. M. North and D. Evans, “Introducing behavior-driven development: Agile software quality practices,” *Software Quality Journal*, vol. 28, no. 1, pp. 45–60, 2022, doi: 10.1007/s11219-021-09550-x."
+    }
+  ],
+  "checklist": {
+    "A2": true, "A3": true, "A4": true, "A5": true,
+    "F2": true, "F3": true,
+    "T1": true, "T2": true,
+    "R1": true, "R2": true, "R10": true
+  }
+}
