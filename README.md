@@ -1,108 +1,210 @@
-# Informatics Journal Report (JUTIF Builder & AI Agent Skill)
+# Informatics Document & Journal Report System
 
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Format: JUTIF Unsoed](https://img.shields.io/badge/Journal-JUTIF%20Unsoed-green.svg)](https://jutif.if.unsoed.ac.id)
-[![Equations: Native OMML](https://img.shields.io/badge/Equations-Native%20OMML-orange.svg)](https://learn.microsoft.com/en-us/archive/blogs/murrays/mathml-and-ecma-376-omml)
+Sistem otomasi pembuatan dokumen dan AI Agent Skill untuk menyusun naskah ilmiah serta laporan akademik resmi di lingkungan Jurusan Informatika, Fakultas Teknik, Universitas Jenderal Soedirman.
 
-Generator dan **AI Agent Skill** otomatis untuk menyusun naskah/laporan ilmiah berformat resmi **Jurnal Teknik Informatika (JUTIF), Universitas Jenderal Soedirman** (SINTA Terakreditasi). 
-
-Alat ini menghasilkan dokumen `.docx` siap submit yang presisi hingga level XML Office Open XML (OOXML), lengkap dengan header/footer resmi, kotak abstrak berlisensi CC-BY, persamaan matematika *native editable* Word (OMML), tabel tiga garis formal, sitasi otomatis IEEE, dan tabel **Submission Check-List**.
+Sistem ini mendukung 2 standar format dokumen utama dalam satu generator terpadu:
+1. Format Naskah Jurnal Ilmiah (JUTIF Unsoed, Terakreditasi SINTA)
+2. Format Laporan Akademik Resmi (Buku Pedoman Jurusan Informatika Unsoed)
 
 ---
 
-## 🌟 Fitur Utama (Key Features)
+## Format Dokumen yang Didukung
 
-- **Native Office Math (OMML) Rendering**: Rumus matematika LaTeX dikonversi langsung menjadi elemen rumus Word *native* (`<m:oMath>`) menggunakan `latex2mathml` dan stylesheet `MML2OMML.XSL` resmi Microsoft Office. Tidak ada rumus yang tertinggal sebagai teks LaTeX mentah.
-- **Tabel Tiga Garis Formal (*Three-Line Table*)**: Dilengkapi pengaturan lebar kolom eksplisit (`col_widths` dalam dxa/twips), padding vertikal sel (`tblCellMar` 80 dxa), dan spasi baris 1.15 pt sehingga teks tidak berhimpitan dengan garis tabel.
-- **Kepatuhan Mutlak EYD V & Istilah Asing Miring (*Italics*)**: Mengaudit dan membakukan kata-kata bahasa Indonesia sesuai EYD Edisi V (*autentikasi*, *analisis*, *metode*, *kualitas*, *standardisasi*, *respons*, *risiko*, *praktik*, *di mana*, en-dash `–` untuk rentang angka). Seluruh istilah asing/Inggris dimiringkan (`*...*`) secara menyeluruh di paragraf narasi, kepala kolom (*headers*), dan sel data tabel (*cells*).
-- **Integritas Bebas Dummy (Zero Dummy Data Policy)**: 
-  - Tidak ada data fiktif, volume/halaman palsu, atau DOI fiktif. Naskah submit awal menggunakan format penanda submit baku (`Vol. x, No. x, Page. 1-xx`, `DOI: 10.52436/1.jutif.x.x.xxx`).
-  - **Alur Gambar Interaktif**: Jika membutuhkan diagram/gambar, pengguna diberi pilihan: (A) Melampirkan file sendiri ($\ge 300\text{ DPI}$), atau (B) Meminta asisten mengekstrak/men-generate diagram dari file kode sumber/skema riil.
-- **Sitasi Otomatis Format IEEE**: Mengurutkan nomor sitasi teks secara berurutan naik (`[1]`, `[2]`, `[3]`) dan menyinkronkannya dengan daftar pustaka.
-- **JUTIF Submission Check-List**: Menghasilkan tabel checklist kelayakan naskah resmi JUTIF (General Format, Abstract, Figures, Tables, Equations, References) pada halaman terakhir artikel.
-- **Protokol Regresi Menyeluruh (Holistic Regression Protocol)**: Jika terjadi revisi sekecil apa pun, sistem secara otomatis mengaudit ulang seluruh dokumen (EYD, italic tabel, geometri kolom, render rumus, resolusi gambar, dan target kata $\ge 4.000$ kata).
+### 1. Format Laporan Akademik Resmi (Pedoman Informatika Unsoed)
+
+Digunakan untuk:
+- Laporan Kerja Praktik (KP)
+- Laporan Skripsi / Tugas Akhir (TA)
+- Usulan / Proposal Penelitian
+- Laporan Proyek / Magang Industri
+- Laporan Tugas Besar Mata Kuliah
+- Laporan Praktikum / Panduan Teknis Modular
+
+Spesifikasi Teknis Format:
+- Kertas dan Margin: Kertas A4 dengan margin 4-4-3-3 (Kiri 4 cm, Atas 4 cm, Kanan 3 cm, Bawah 3 cm).
+- Judul Sampul (Cover):
+  - Membentuk piramida terbalik (panjang baris mengecil ke bawah: baris 1 paling panjang, baris 2 lebih pendek, baris 3 semakin pendek).
+  - Huruf kapital penuh (ALL-CAPS), Times New Roman 12 pt, tebal (bold), rata tengah (center).
+  - Istilah asing/Inggris pada judul wajib dicetak miring tebal (bold italic).
+  - Terletak tepat di batas margin atas tanpa baris kosong di atasnya.
+- Logo Institusi: Logo resmi Unsoed transparan di tengah halaman sampul dengan ukuran 5.5 cm x 5.5 cm.
+- Identitas Institusi Sampul: Bagian bawah memuat Kementerian Pendidikan Tinggi, Sains, dan Teknologi, Universitas Jenderal Soedirman, Fakultas Teknik, Jurusan Informatika, Purbalingga, serta tahun penyusunan.
+- Penomoran Halaman:
+  - Halaman sampul tidak menampilkan nomor halaman.
+  - Bagian awal (halaman pengesahan, pernyataan keaslian, kata pengantar, abstrak, daftar isi/tabel/gambar): menggunakan angka Romawi kecil (`i`, `ii`, `iii`, ...) di sudut kanan atas header.
+  - Bagian pokok (BAB I hingga BAB V) dan daftar pustaka: menggunakan angka Arab (`1`, `2`, `3`, ...) di sudut kanan atas header. Halaman pertama setiap bab tidak menampilkan nomor pada header.
+  - Seluruh footer dikosongkan mutlak (`is_linked_to_previous = False`) untuk mencegah nomor halaman ganda di bawah.
+- Tipografi Heading:
+  - Seluruh tingkatan judul bab dan subbab menggunakan Times New Roman 12 pt tebal (bold). Tidak ada ukuran font yang membesar secara berlebihan.
+- Format Tabel:
+  - Tabel tiga garis formal akademik (garis batas atas, garis bawah header, dan garis penutup bawah tabel; tanpa garis vertikal).
+  - Header tabel berlatar abu-abu muda (`#F1F5F9`), teks tebal rata tengah, dan berulang di setiap halaman baru (`w:tblHeader`).
+  - Baris tabel tidak terpotong di jeda halaman (`w:cantSplit`). Lebar tabel terkalibrasi pas batas margin cetak (14 cm / 7.937 twips).
+  - Judul tabel diletakkan di atas tabel.
+- Format Gambar:
+  - Gambar beresolusi tinggi minimal 300 DPI, diletakkan rata tengah.
+  - Judul gambar diletakkan di bawah gambar.
+- Persamaan Matematika:
+  - Dikonversi dari sintaks LaTeX menjadi objek Microsoft Office Math native (`<m:oMath>`) yang dapat diedit langsung di Word, dengan penomoran rumus rata kanan.
+- Sitasi dan Daftar Pustaka:
+  - Mengikuti standar APA Style (Author-Date).
+  - Terurut alfabetis A–Z, spasi tunggal (1.0), spasi setelah paragraf 6 pt, dan hanging indent 1.27 cm (0.5 inci).
 
 ---
 
-## 📁 Struktur Repositori
+### 2. Format Naskah Jurnal Ilmiah (JUTIF Unsoed)
+
+Digunakan untuk:
+- Naskah artikel jurnal ilmiah publikasi Jurnal Teknik Informatika (JUTIF, SINTA).
+
+Spesifikasi Teknis Format:
+- Tata Letak Halaman:
+  - Naskah disusun dalam format dua kolom (two columns) dengan batas margin simetris 2.5 cm di seluruh sisi.
+- Header dan Footer:
+  - Running title maksimal 5 kata pada header halaman genap/ganjil.
+  - Kotak metadata submit baku (Volume, Nomor, Tahun, DOI submission draft) pada halaman pertama.
+  - Nomor halaman kontinu di bagian footer dalam kotak bergaris khas template resmi JUTIF.
+- Judul dan Penulis:
+  - Judul maksimal 20 kata (tersedia dalam bahasa Indonesia dan bahasa Inggris).
+  - Nama penulis ditulis lengkap tanpa gelar akademis.
+  - Afiliasi institusi lengkap dan alamat email korespondensi.
+- Kotak Lisensi:
+  - Memuat ketentuan lisensi Creative Commons Attribution (CC-BY).
+- Abstrak Dwibahasa:
+  - Abstrak bahasa Inggris dan bahasa Indonesia sepanjang 150–200 kata dalam satu paragraf utuh.
+  - Tidak memuat sitasi pustaka.
+  - Memuat 3–5 kata kunci terurut alfabetis.
+- Struktur Naskah:
+  - Mengikuti alur IMRaD: 1. Pendahuluan, 2. Metode Penelitian, 3. Hasil dan Pembahasan, 4. Kesimpulan, dan Ucapan Terima Kasih (opsional).
+- Format Tabel dan Gambar:
+  - Tabel tiga garis formal IEEE, lebar kolom pas batas teks (9070 dxa).
+  - Gambar beresolusi tinggi minimal 300 DPI dengan label berbahasa Inggris.
+- Persamaan Matematika:
+  - Render native Office Math (`<m:oMath>`).
+- Sitasi dan Referensi:
+  - Mengikuti standar IEEE Style dengan nomor berurutan dalam kurung siku (`[1]`, `[2]`, `[3]–[5]`).
+  - Minimal 10–15 referensi primer bereputasi dengan DOI yang valid.
+- Halaman Akhir:
+  - Dilengkapi Submission Check-List resmi JUTIF.
+
+---
+
+## Perbandingan Spesifikasi Kedua Format
+
+| Komponen | Format Laporan Akademik | Format Jurnal JUTIF |
+| :--- | :--- | :--- |
+| Peruntukan | KP, Skripsi, TA, Proposal, Tugas Besar, Praktikum | Publikasi artikel ilmiah SINTA |
+| Kolom | 1 kolom | 2 kolom |
+| Margin Kertas | 4-4-3-3 (Kiri 4 cm, Atas 4 cm, Kanan 3 cm, Bawah 3 cm) | 2.5 cm di seluruh sisi |
+| Desain Sampul | Piramida terbalik ALL-CAPS 12 pt bold italic, logo Unsoed 5.5 cm | Kotak judul artikel, lisensi CC-BY, metadata submit |
+| Penomoran Halaman | Romawi kecil di header awal, Arab di header bab pokok | Nomor halaman artikel jurnal di footer bergaris |
+| Halaman Pelengkap | Pengesahan, Pernyataan, Kata Pengantar, Daftar Isi/Tabel/Gambar | Tidak ada (langsung naskah jurnal) |
+| Gaya Sitasi | APA Style (Author-Date, hanging indent 1.27 cm) | IEEE Style (`[1]`, `[2]`, nomor urut) |
+| Persamaan Matematika | Native OMML Word (`<m:oMath>`) | Native OMML Word (`<m:oMath>`) |
+| Garis Tabel | Tiga garis formal akademik tanpa garis vertikal | Tiga garis formal standar IEEE |
+
+---
+
+## Struktur Direktori
 
 ```text
 Informatics-Journal-Report/
-├── SKILL.md              # Spesifikasi lengkap AI Agent Skill (Google Antigravity / Claude)
-├── jutif_build.py        # Script generator mandiri CLI (JSON -> .docx / .pdf)
-├── paper.example.json    # Contoh lengkap konfigurasi naskah JUTIF
-├── requirements.txt      # Dependensi pustaka Python
-├── LICENSE               # Lisensi MIT
-└── README.md             # Dokumentasi panduan penggunaan
+├── .agents/skills/
+│   ├── informatics-report/
+│   │   └── SKILL.md                  # Panduan skill agen dan protokol intake bertahap
+│   └── academic-research/
+│       └── SKILL.md                  # Protokol riset literatur faktual dan verifikasi pengguna
+├── assets/
+│   └── unsoed_logo.png               # Logo resmi Unsoed resolusi tinggi
+├── references/
+│   ├── Buku Pedoman Kerja Praktik Jurusan Informatika Unsoed.pdf
+│   ├── Laporan KP 07-22-2026 #1.docx
+│   └── general_report_guidelines.md
+├── examples/
+│   ├── academic_formal_report.example.json   # Contoh input JSON laporan komprehensif
+│   ├── academic_lab_report.example.json      # Contoh input JSON laporan praktikum
+│   └── jutif_paper.example.json              # Contoh input JSON naskah jurnal JUTIF
+├── generators/
+│   ├── __init__.py
+│   ├── academic_builder.py           # Mesin builder laporan akademik Unsoed
+│   └── jutif_builder.py              # Mesin builder naskah jurnal JUTIF
+├── build.py                          # CLI generator terpadu
+├── requirements.txt
+├── LICENSE
+└── README.md
 ```
 
 ---
 
-## 🚀 Instalasi & Kebutuhan Sistem
+## Alur Kerja AI Agent Skill
 
-Pastikan Anda menggunakan Python 3.8+ dan install dependensi:
+### 1. Skill Dokumen Utama (`informatics-report`)
+Skill agen beroperasi menggunakan pohon keputusan interaktif (Interactive Intake Protocol):
+
+1. Node 0 (Pertanyaan Awal):
+   Menanyakan format naskah yang diinginkan pengguna:
+   - Pilihan A: Format Jurnal Ilmiah (JUTIF Unsoed, SINTA).
+   - Pilihan B: Format Laporan Akademik Resmi (Buku Pedoman Informatika Unsoed).
+
+2. Cabang Node A (Format JUTIF):
+   Mengumpulkan data judul ID/EN, running title (maksimal 5 kata), data penulis tanpa gelar, email korespondensi, status draft submit, abstrak dwibahasa, isi naskah 2 kolom, tabel/gambar IEEE, rumus matematika, dan daftar pustaka IEEE ber-DOI.
+
+3. Cabang Node B (Format Akademik):
+   Mengonfirmasi model laporan (formal komprehensif atau praktikum modular), gaya sampul piramida terbalik, seleksi halaman pelengkap (pengesahan, pernyataan, pengantar, daftar isi), struktur Bab I s.d. Bab V, tabel formal akademik, gambar, rumus matematika native OMML, dan daftar pustaka APA Style.
+
+### 2. Skill Riset Ilmiah & Verifikasi Literatur (`academic-research`)
+Diaktifkan ketika data pengguna minim atau pengguna hanya memberikan judul/topik:
+- Pencarian Literatur Maksimal 5 Tahun Terakhir: Menelusuri artikel jurnal bereputasi (SINTA, Scopus, IEEE, ACM, Springer, Elsevier, DOAJ) dengan DOI valid yang dapat diverifikasi secara faktual.
+- Gerbang Verifikasi Wajib Pengguna (User Verification Gate): Asisten menyajikan daftar kandidat paper dalam format Tabel Verifikasi Literatur (memuat judul, penulis, tahun, nama jurnal/konferensi, tautan DOI aktif, dan relevansi temuan).
+- Konfirmasi Sebelum Sitasi: Asisten dilarang menulis atau menyitasi sebelum pengguna memeriksa tautan DOI dan memberikan persetujuan eksplisit.
+- Sintesis Pasca-Persetujuan: Menyusun kajian teori (BAB II) atau state-of-the-art (Pendahuluan) berdasarkan temuan faktual paper yang disetujui tanpa rekayasa data.
+
+---
+
+## Prinsip Integritas Naskah
+
+1. Zero Dummy Data: Seluruh data nama, NIM, instansi, hasil pengujian, metrik numerik, dan pustaka harus bersumber dari data riil pengguna atau repositori proyek. Dilarang mengarang entitas instansi fiktif.
+2. Penanganan Visual Interaktif: Asisten selalu memberikan 2 pilihan untuk kebutuhan diagram/gambar:
+   - Pilihan A: Pengguna melampirkan berkas gambar sendiri (resolusi minimal 300 DPI).
+   - Pilihan B: Asisten mengekstrak atau menghasilkan diagram langsung dari kode sumber/basis data proyek.
+3. Kepatuhan EYD Edisi V: Menggunakan kata baku bahasa Indonesia (*autentikasi*, *analisis*, *metode*, *kualitas*, *standardisasi*, *respons*, *risiko*, *praktik*, *di mana*, dll.).
+4. Pemiringan Istilah Asing: Seluruh istilah bahasa Inggris/asing dicetak miring pada judul cover (*bold italic*), narasi, kepala kolom tabel, sel data tabel, dan keterangan gambar.
+5. Huruf Kapital Tabel: Tidak menggunakan huruf kapital seluruhnya (ALL-CAPS) pada isi sel tabel.
+6. Protokol Regresi 8-Poin: Setiap kali revisi dilakukan pada satu bagian, verifikasi ulang dilakukan menyeluruh dari halaman sampul hingga halaman akhir.
+
+---
+
+## Instalasi Dependensi
+
+Pastikan Python 3.8 atau lebih baru telah terpasang:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Dependensi Opsional:
-- **Microsoft Office** (Word): Untuk stylesheet bawaan `MML2OMML.XSL` (otomatis terdeteksi pada Windows jika Office 2013/2016/2019/365 terpasang).
-- **LibreOffice** (`soffice`) & `poppler-utils` (`pdftoppm`): Jika ingin mengaktifkan kalkulasi halaman otomatis dan ekspor PDF pratinjau (`--pdf`).
+Pustaka utama:
+- `python-docx`: Manipulasi dokumen Word tingkat OOXML.
+- `Pillow`: Pemrosesan citra resolusi tinggi (>= 300 DPI).
+- `latex2mathml` dan `lxml`: Konversi rumus matematika LaTeX ke native OMML.
 
 ---
 
-## 🛠️ Cara Penggunaan
+## Cara Penggunaan CLI (`build.py`)
 
-### 1. Sebagai Alat Mandiri (Standalone Python CLI)
-
-Susun naskah Anda ke dalam format JSON (lihat [`paper.example.json`](paper.example.json)), lalu jalankan:
+Generator menyediakan perintah baris tunggal di root workspace:
 
 ```bash
-python jutif_build.py paper.json Naskah_JUTIF.docx
+# Deteksi otomatis format dari berkas input
+python build.py examples/academic_formal_report.example.json Laporan_KP.docx
+python build.py examples/jutif_paper.example.json Naskah_JUTIF.docx
+
+# Menentukan format secara eksplisit
+python build.py academic input.json Laporan_Akademik.docx
+python build.py jutif input.json Naskah_JUTIF.docx
+
+# Membangun laporan praktikum modular
+python build.py academic examples/academic_lab_report.example.json Laporan_Praktikum.docx
+
+# Membangun laporan dari naskah Markdown (.md)
+python build.py naskah_laporan.md Laporan_Akhir.docx
 ```
-
-Opsi tambahan:
-```bash
-# Menghasilkan naskah .docx sekaligus PDF pratinjau (membutuhkan LibreOffice)
-python jutif_build.py paper.json Naskah_JUTIF.docx --pdf
-
-# Menjalankan build tanpa perhitungan ulang halaman otomatis
-python jutif_build.py paper.json Naskah_JUTIF.docx --no-paginate
-```
-
-### 2. Sebagai AI Agent Skill (Google Antigravity / Claude Desktop / Cursor)
-
-Salin folder repositori ini atau file `SKILL.md` ke direktori skill agent Anda:
-
-- **Google Antigravity IDE**: Letakkan di `.agents/skills/jutif-journal-report/SKILL.md` di root workspace Anda.
-- **Claude Desktop / Cursor**: Referensikan panduan `SKILL.md` sebagai *system instructions* atau *custom skill*.
-
-Agent akan secara interaktif:
-1. Menampilkan formulir terstruktur untuk mengumpulkan data naskah, penulis, afiliasi, data pengujian, dan referensi.
-2. Memberikan opsi lampiran gambar atau ekstraksi diagram dari kode proyek.
-3. Menyusun dan memvalidasi `paper.json` dengan standar EYD V dan pemiringan istilah asing.
-4. Menjalankan `jutif_build.py` untuk mengompilasi naskah Word `.docx` final.
-5. Menjalankan 8-Point Comprehensive Regression Verification setiap kali user meminta perubahan.
-
----
-
-## 📋 8-Point Comprehensive Regression Protocol
-
-Setiap kali naskah direvisi, skill mewajibkan verifikasi 8 poin menyeluruh:
-
-1. **Audit EYD V**: Periksa seluruh paragraf dari Judul hingga Kesimpulan (*autentikasi*, *analisis*, *metode*, *kualitas*, *standardisasi*, *respons*, *risiko*, *praktik*, *di mana*, en-dash `–`).
-2. **Audit Italic Istilah Asing**: Pastikan seluruh istilah asing dimiringkan di badan teks, header kolom tabel, maupun sel data tabel.
-3. **Audit Geometri Tabel**: Pastikan `col_widths` proporsional dan padding sel (`cell_mar=80`, spasi `1.15`, `before/after=2`) rapi tanpa terpotong garis.
-4. **Audit Render Rumus OMML**: Pastikan seluruh formula matematika ter-render sebagai `<m:oMath>` native Word, bukan kode LaTeX mentah.
-5. **Audit Gambar & Resolusi**: Pastikan gambar memiliki resolusi $\ge 300\text{ DPI}$, bersumber dari data riil, dan caption terletak di bawah gambar.
-6. **Audit Zero Dummy Data**: Tidak ada institusi/perusahaan/data fiktif. Header submit menggunakan format penanda submit resmi (`Vol. x, No. x, Page. 1-xx`).
-7. **Audit Jumlah Kata**: Target teks tubuh utama (Pendahuluan s.d. Kesimpulan) $\ge 4.000$ kata.
-8. **Audit Sitasi & Referensi IEEE**: Nomor sitasi urut naik `[1]`, $\ge 25$ referensi (riset) / $\ge 40$ (review), $\ge 80\%$ jurnal/konferensi $\le 5$ tahun terakhir.
-
----
-
-## 📄 Lisensi
-
-Proyek ini dilisensikan di bawah lisensi **MIT License** — lihat file [LICENSE](LICENSE) untuk detail lengkap.

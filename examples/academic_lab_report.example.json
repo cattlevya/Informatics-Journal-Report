@@ -1,0 +1,139 @@
+{
+  "doc_type": "LAPORAN PRAKTIKUM",
+  "course": "Rekayasa Perangkat Lunak",
+  "title": "Instalasi dan Konfigurasi Environment *Docker Desktop* serta Pengujian Kontainer *Web Server* Nginx",
+  "cover_style": "header",
+  "include_cover": true,
+  "include_statement": false,
+  "include_approval": false,
+  "include_abstract": false,
+  "table_of_contents": [],
+  "modular_mode": true,
+  "city": "Purbalingga",
+  "date": "15 Oktober 2026",
+  "authors": [
+    {
+      "name": "Ali Muhammad Firdaus",
+      "nim": "H1D024102"
+    }
+  ],
+  "chapters": [
+    {
+      "num": "A",
+      "title": "TUJUAN PRAKTIKUM",
+      "content": [
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "Mahasiswa mampu memahami arsitektur virtualisasi berbasis kontainer (*containerization*).",
+            "Mahasiswa mampu melakukan instalasi dan konfigurasi *Docker Desktop* pada sistem operasi Windows 11 menggunakan *backend* WSL2.",
+            "Mahasiswa mampu mengoperasikan perintah dasar CLI *Docker* untuk mengunduh *image*, menjalankan kontainer, dan memetakan *port networking*."
+          ]
+        }
+      ]
+    },
+    {
+      "num": "B",
+      "title": "ALAT DAN BAHAN",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "Kebutuhan perangkat keras dan perangkat lunak yang digunakan dalam pengerjaan praktikum ini dirangkum pada Tabel 1."
+        },
+        {
+          "type": "table",
+          "caption": "Spesifikasi Alat dan Perangkat Lunak Praktikum",
+          "source": "Inventaris Lab Komputer Informatika (2026)",
+          "headers": ["No.", "Komponen", "Spesifikasi / Versi", "Keterangan"],
+          "col_widths": [800, 2600, 2600, 1937],
+          "rows": [
+            ["1", "Sistem Operasi", "Windows 11 Home 64-bit", "Host OS"],
+            ["2", "Subsistem Linux", "WSL 2 (Kernel 5.15+)", "Virtualization Backend"],
+            ["3", "Perangkat Lunak", "Docker Desktop v4.34.0", "Container Engine Engine"],
+            ["4", "Terminal Shell", "PowerShell 7 / Windows Terminal", "Command-Line Interface"],
+            ["5", "Aplikasi Uji", "Nginx Alpine Official Image", "Sample Web Server"]
+          ]
+        }
+      ]
+    },
+    {
+      "num": "C",
+      "title": "LANGKAH-LANGKAH PENGERJAAN & INSTALASI TOOLS",
+      "content": [
+        {
+          "type": "heading2",
+          "text": "1. Verifikasi dan Pengaktifan Fitur Virtualisasi & WSL 2"
+        },
+        {
+          "type": "paragraph",
+          "text": "Langkah pertama adalah memastikan modul *Windows Subsystem for Linux* (WSL) dan platform virtualisasi telah aktif pada sistem host. Jalankan perintah berikut melalui PowerShell dengan hak akses administrator:"
+        },
+        {
+          "type": "quote",
+          "text": "wsl --update\nwsl --set-default-version 2"
+        },
+        {
+          "type": "heading2",
+          "text": "2. Instalasi Docker Desktop Menggunakan Windows Package Manager"
+        },
+        {
+          "type": "paragraph",
+          "text": "Unduh dan pasang berkas instalasi *Docker Desktop* secara otomatis menggunakan manajer paket bawaan Windows (winget):"
+        },
+        {
+          "type": "quote",
+          "text": "winget install Docker.DockerDesktop"
+        },
+        {
+          "type": "paragraph",
+          "text": "Setelah proses instalasi selesai, lakukan *restart* sistem bila diperlukan dan buka aplikasi *Docker Desktop* untuk menyetujui perjanjian lisensi pengguna (*Docker Service Agreement*)."
+        },
+        {
+          "type": "heading2",
+          "text": "3. Verifikasi Engine Docker melalui CLI"
+        },
+        {
+          "type": "paragraph",
+          "text": "Buka terminal baru untuk memverifikasi bahwa *daemon Docker* telah berjalan dengan benar dan dapat diakses:"
+        },
+        {
+          "type": "quote",
+          "text": "docker --version\ndocker info"
+        }
+      ]
+    },
+    {
+      "num": "D",
+      "title": "PENGUJIAN DAN HASIL IMPLEMENTASI",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "Pengujian fungsional kontainerisasi dilakukan dengan men-deploy *image* Nginx pada mode latar belakang (*detached mode*) dan meneruskan *port* 8080 host ke *port* 80 kontainer:"
+        },
+        {
+          "type": "quote",
+          "text": "docker run -d -p 8080:80 --name webserver-uji nginx:alpine\ndocker ps"
+        },
+        {
+          "type": "paragraph",
+          "text": "Hasil eksekusi menunjukkan kontainer berhasil aktif dengan status *Up*. Verifikasi antarmuka web dilakukan dengan mengakses URL `http://localhost:8080` pada peramban web."
+        }
+      ]
+    },
+    {
+      "num": "E",
+      "title": "KESIMPULAN",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "Instalasi dan konfigurasi *Docker Desktop* berbasis *WSL 2 backend* berhasil diimplementasikan tanpa hambatan. Kontainer web server Nginx dapat dijalankan secara terisolasi dan merespons permintaan HTTP dengan latensi minimal."
+        }
+      ]
+    }
+  ],
+  "references": [
+    "Docker Documentation. (2026). *Docker Desktop WSL 2 Backend Guide*. Docker Inc.",
+    "Sommerville, I. (2019). *Software Engineering* (10th ed.). Pearson Education."
+  ]
+}

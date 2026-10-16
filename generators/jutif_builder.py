@@ -354,6 +354,9 @@ def add_heading_numbering(doc):
 
 # ----------------------------------------------------------------------------- build
 def build(data, out_path, page_end=None, workdir=None):
+    if isinstance(data, str):
+        with open(data, "r", encoding="utf-8") as f:
+            data = json.load(f)
     lang = data.get("language", "en")
     ctx = Ctx(lang)
     jr = data.get("journal", {})
