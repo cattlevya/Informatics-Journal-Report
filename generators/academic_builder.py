@@ -615,7 +615,7 @@ def build_cover_page(doc, data: Dict[str, Any], logo_path: str):
     # 1. Judul Laporan (Piramida Terbalik / Segitiga ke Bawah)
     # Dibuat dalam SATU paragraf tunggal di paling atas dokumen (tanpa baris kosong di atasnya)
     p_title = doc.add_paragraph()
-    fmt_par(p_title, align=WD_ALIGN_PARAGRAPH.CENTER, before=0, after=12, line=1.15, keep_next=True)
+    fmt_par(p_title, align=WD_ALIGN_PARAGRAPH.CENTER, before=0, after=16, line=1.15, keep_next=True)
 
     for idx, line in enumerate(title_lines):
         if idx > 0:
@@ -625,14 +625,15 @@ def build_cover_page(doc, data: Dict[str, Any], logo_path: str):
 
     # 2. Jenis Laporan (Times New Roman 12 pt Bold Center)
     p_dt = doc.add_paragraph()
-    fmt_par(p_dt, align=WD_ALIGN_PARAGRAPH.CENTER, before=18, after=18, line=1.15, keep_next=True)
+    fmt_par(p_dt, align=WD_ALIGN_PARAGRAPH.CENTER, before=18, after=20, line=1.15, keep_next=True)
     r_dt = p_dt.add_run(doc_type)
     fmt_run(r_dt, size=12, bold=True)
 
     # 3. Logo Resmi Unsoed
     p_logo = doc.add_paragraph()
-    fmt_par(p_logo, align=WD_ALIGN_PARAGRAPH.CENTER, before=12, after=18, line=1.0, keep_next=True)
-    if os.path.exists(logo_path):
+    fmt_par(p_logo, align=WD_ALIGN_PARAGRAPH.CENTER, before=0, after=20, line=1.0, keep_next=True)
+    logo_exists = os.path.exists(logo_path)
+    if logo_exists:
         r_logo = p_logo.add_run()
         r_logo.add_picture(logo_path, width=Cm(5.5), height=Cm(5.5))
     else:
@@ -660,17 +661,35 @@ def build_cover_page(doc, data: Dict[str, Any], logo_path: str):
     ministry = institution.get("ministry", "KEMENTERIAN PENDIDIKAN TINGGI, SAINS, DAN TEKNOLOGI").upper()
     university = institution.get("university", "UNIVERSITAS JENDERAL SOEDIRMAN").upper()
     faculty = institution.get("faculty", "FAKULTAS TEKNIK").upper()
-    department = institution.get("department", "JURUSAN INFORMATIKA PURBALINGGA").upper()
+    dept_raw = institution.get("department", "JURUSAN INFORMATIKA PURBALINGGA").upper()
+    city_raw = institution.get("city", data.get("city", "PURBALINGGA")).upper()
     year = str(institution.get("year", "2026"))
 
-    inst_lines = [ministry, university, faculty, department, year]
+    inst_lines = [ministry, university, faculty]
+    if "PURBALINGGA" in dept_raw:
+        inst_lines.append(dept_raw)
+    else:
+        inst_lines.append(dept_raw)
+        if city_raw:
+            inst_lines.append(city_raw)
+    inst_lines.append(year)
 
-    p_sp = doc.add_paragraph()
-    fmt_par(p_sp, align=WD_ALIGN_PARAGRAPH.CENTER, before=14, after=0, line=1.0, keep_next=True)
+    # Perhitungan gap vertikal adaptif (Adaptive Vertical Spacing)
+    # Menjamin blok Kementerian & Institusi selalu presisi di batas margin bawah (3 cm)
+    # dan tidak mengambang di tengah saat judul/penulis pendek, bebas overflow ke halaman 2.
+    budget = 290.0
+    budget -= len(title_lines) * 16.0
+    budget -= max(1, len(authors)) * 35.0
+    budget += (6 - len(inst_lines)) * 17.0
+    if not logo_exists:
+        budget += 130.0
+
+    gap_bottom = max(24, min(240, int(budget - 15.0)))
 
     for idx, iline in enumerate(inst_lines):
         p_i = doc.add_paragraph()
-        fmt_par(p_i, align=WD_ALIGN_PARAGRAPH.CENTER, before=1, after=0, line=1.15, keep_next=(idx < len(inst_lines) - 1))
+        space_top = gap_bottom if idx == 0 else 1
+        fmt_par(p_i, align=WD_ALIGN_PARAGRAPH.CENTER, before=space_top, after=0, line=1.15, keep_next=(idx < len(inst_lines) - 1))
         r_i = p_i.add_run(iline)
         fmt_run(r_i, size=12, bold=True)
 

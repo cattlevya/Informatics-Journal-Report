@@ -24,148 +24,258 @@ Sistem terpadu generator dokumen ilmiah dan laporan akademik berstandar resmi di
 
 ## 🌳 POHON KEPUTUSAN INTERAKTIF & PROTOKOL INTAKE BERTAHAP (DECISION TREE)
 
-Sebelum menyusun naskah apapun, asisten **WAJIB MEMULAI INTERAKSI DENGAN MENGAJUKAN PERTANYAAN AWAL (NODE 0)** untuk mengunci format dokumen yang diinginkan pengguna, kemudian **MENGAJUKAN PERTANYAAN LANJUTAN SECARA SPESIFIK SESUAI CABANG NODE YANG DIPILIH**:
+> [!CRITICAL]
+> ### 🛑 PROTOKOL MUTLAK ANTI-LEWAT NODE (ZERO NODE-SKIP PROTOCOL)
+> 1. **DILARANG KERAS MELOMPATI (SKIP) SATUPUN NODE**: Setiap node adalah gerbang validasi spesifikasi (*specification gate*). Asisten dilarang mengasumsikan data atau melompat langsung ke fase penulisan/generasi dokumen Word (`build.py` / `.docx`) sebelum seluruh node di cabang yang dipilih terkonfirmasi tuntas.
+> 2. **WAJIB MENAMPILKAN "NODE PROGRESS TRACKER" PADA SETIAP RESPON**: Di setiap pesan asisten selama fase tanya-jawab intake, asisten **WAJIB** menyertakan visual *Node Progress Tracker* di baris paling atas agar posisi node aktif, node selesai, dan node pending selalu terpampang jelas bagi pengguna.
+> 3. **FORMAT HIGHLIGHT MENCOLOK PADA SETIAP PERTANYAAN**: Pertanyaan pada node aktif **WAJIB DI-HIGHLIGHT** dengan blok callout (`> [!IMPORTANT]`), judul bernomor tebal dengan ikon penanda (`### 🎯 [NODE AKTIF: NODE X.X]`), serta pilihan opsi yang terstruktur (A/B atau checklist) agar tidak tenggelam dalam narasi.
+> 4. **ALUR BERTAHAP (SEQUENTIAL GATING)**: Ajukan pertanyaan node demi node (atau maksimal 2 sub-node yang berhubungan langsung jika pengguna meminta proses cepat). Jangan pernah menumpuk semua pertanyaan dalam satu dinding teks panjang.
+> 5. **KONFIRMASI SEBELUM TRANSISI**: Setiap pengguna memberikan jawaban untuk suatu node, rangkum data yang dikunci (`📌 Terkunci: ...`), tandai node tersebut `[✅ Selesai]`, lalu aktifkan node berikutnya dengan status `[🎯 AKTIF]`.
 
 ```
                        [ NODE 0: SELEKSI FORMAT DOKUMEN ]
-                                       |
-             +-------------------------+-------------------------+
-             |                                                   |
-      [ CABANG NODE A ]                                   [ CABANG NODE B ]
-   Format Jurnal JUTIF (SINTA)                     Format Laporan Akademik (Unsoed)
-             |                                                   |
-   - A.1: Judul & Running Title                        - B.1: Model Dokumen (Formal / Lab)
-   - A.2: Penulis, Afiliasi, Email                     - B.2: Gaya Sampul (Piramida / Lab Box)
-   - A.3: Metadata Submit & Bahasa                     - B.3: Checklist Halaman Pelengkap
-   - A.4: Abstrak Dwibahasa & Keywords                 - B.4: Struktur Bab Pokok (BAB I-V)
-   - A.5: Penanganan Gambar / Tabel / Rumus            - B.5: Penanganan Visual / Tabel / Rumus
-   - A.6: Referensi Ilmiah (IEEE Style)                - B.6: Daftar Pustaka (APA Style)
+                                       │
+             ┌─────────────────────────┴─────────────────────────┐
+             ▼                                                   ▼
+     [ CABANG NODE A ]                                   [ CABANG NODE B ]
+  Format Jurnal JUTIF (SINTA)                     Format Laporan Akademik (Unsoed)
+             │                                                   │
+   - Node A.1: Identitas & Judul Naskah                - Node B.1: Model & Karakteristik Laporan
+   - Node A.2: Status Publikasi & Metadata Submit      - Node B.2: Desain Sampul & Identitas
+   - Node A.3: Abstrak Dwibahasa & Kata Kunci          - Node B.3: Seleksi Halaman Pelengkap
+   - Node A.4: Struktur Isi Naskah (IMRaD 2 Kolom)     - Node B.4: Struktur Bab Pokok (BAB I-V)
+   - Node A.5: Gambar, Tabel IEEE, & Rumus OMML        - Node B.5: Visual, Tabel Tiga Garis, Rumus
+   - Node A.6: Referensi Ilmiah (IEEE Style)           - Node B.6: Daftar Pustaka (APA Style)
 ```
 
 ---
 
-### 📍 NODE 0: PERTANYAAN AWAL (GERBANG UTAMA - SELEKSI FORMAT)
+### 🚦 TEMPLATE TAMPILAN "NODE PROGRESS TRACKER" (WAJIB DISERTAKAN DI SETIAP RESPON)
 
-Asisten **wajib mengajukan pertanyaan seleksi format ini di awal** kepada pengguna:
+Gunakan format visual tracker berikut pada setiap pesan interaksi intake:
 
-> **Pertanyaan Seleksi Format**:
+**Contoh Tracker untuk Cabang A (Jurnal JUTIF):**
+```text
+╔════════════════════════════════════════════════════════════════════════════════╗
+║ 🚦 STATUS PROGRES POHON KEPUTUSAN (NODE TRACKER)                               ║
+╠════════════════════════════════════════════════════════════════════════════════╣
+║ [✅] Node 0  : Format Dokumen (Terkunci: Jurnal JUTIF SINTA - 2 Kolom)         ║
+║ [🎯] Node A.1: Identitas & Judul Naskah (SEDANG AKTIF DITANYAKAN)              ║
+║ [⏳] Node A.2: Status Publikasi & Metadata Submit Draft                        ║
+║ [⏳] Node A.3: Abstrak Dwibahasa & Kata Kunci                                  ║
+║ [⏳] Node A.4: Struktur Isi Naskah (IMRaD 2 Kolom)                             ║
+║ [⏳] Node A.5: Penanganan Gambar, Tabel IEEE, & Rumus OMML                     ║
+║ [⏳] Node A.6: Referensi Ilmiah Standar IEEE Style                             ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+```
+
+**Contoh Tracker untuk Cabang B (Laporan Akademik):**
+```text
+╔════════════════════════════════════════════════════════════════════════════════╗
+║ 🚦 STATUS PROGRES POHON KEPUTUSAN (NODE TRACKER)                               ║
+╠════════════════════════════════════════════════════════════════════════════════╣
+║ [✅] Node 0  : Format Dokumen (Terkunci: Laporan Akademik Unsoed - Margin 4433)║
+║ [✅] Node B.1: Model & Karakteristik Laporan (Terkunci: Laporan Formal KP/TA)  ║
+║ [🎯] Node B.2: Desain Sampul & Identitas Dokumen (SEDANG AKTIF DITANYAKAN)     ║
+║ [⏳] Node B.3: Seleksi Halaman Pelengkap Awal                                  ║
+║ [⏳] Node B.4: Struktur Bab Pokok (BAB I s.d. BAB V)                           ║
+║ [⏳] Node B.5: Visual, Diagram, Tabel Tiga Garis, & Rumus OMML                 ║
+║ [⏳] Node B.6: Daftar Pustaka Standar APA Style & Verifikasi Literatur         ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+```
+
+---
+
+### 📍 GERBANG UTAMA — NODE 0: SELEKSI FORMAT DOKUMEN
+
+> [!IMPORTANT]
+> ### 🎯 [NODE AKTIF: NODE 0] — SELEKSI FORMAT DOKUMEN
+> **Pertanyaan Wajib yang Harus Ditampilkan ke Pengguna**:
+>
 > "Format dokumen apa yang ingin Anda buat?"
 >
 > - **[Pilihan A] Format Naskah Jurnal Ilmiah (JUTIF Unsoed, SINTA)**
->   *Untuk publikasi artikel jurnal ilmiah 2 kolom, sitasi IEEE `[1]`, lisensi CC-BY, tabel IEEE, dan metadata terbitan jurnal.*
+>   *Spesifikasi: Tata letak 2 kolom simetris 2.5 cm, running title header, metadata draft terbitan, lisensi CC-BY, sitasi berurutan IEEE `[1]`, tabel formal tiga garis IEEE, dan submission checklist.*
 >
 > - **[Pilihan B] Format Laporan Akademik Resmi (Buku Pedoman Informatika Unsoed)**
->   *Untuk Laporan Kerja Praktik (KP), Tugas Akhir / Skripsi, Proposal Penelitian, Laporan Proyek, Tugas Besar, atau Laporan Praktikum Hands-on (1 kolom, margin 4-4-3-3, cover piramida terbalik, penomoran Romawi/Arab header kanan atas, sitasi APA).*
+>   *Spesifikasi: Tata letak 1 kolom margin 4-4-3-3 (kiri 4, atas 4, kanan 3, bawah 3), judul cover piramida terbalik ALL-CAPS bold italic, logo Unsoed 5.5 cm, penomoran Romawi/Arab di header kanan atas bebas duplikasi, tabel akademik tiga garis `#F1F5F9`, dan daftar pustaka APA Style.*
+>
+> **Kriteria Selesai (Definition of Done)**: Pengguna telah memilih secara tegas antara **Pilihan A** atau **Pilihan B**.
 
 ---
 
-### 🔵 CABANG NODE A: PROTOKOL PERTANYAAN LANJUTAN NASKAH JURNAL JUTIF
+### 🔵 CABANG NODE A: PROTOKOL INTAKE BERTAHAP NASKAH JURNAL JUTIF
 
-Jika pengguna memilih **[Pilihan A] Format Jurnal JUTIF**, ajukan pertanyaan lanjutan terstruktur berikut:
+Jika pengguna memilih **[Pilihan A]**, asisten wajib mengeksekusi Node A.1 s.d. A.6 secara berurutan tanpa melewatkan satupun:
 
-#### Node A.1: Identitas & Judul Naskah
-- **Judul Naskah**:
-  - Judul dalam Bahasa Indonesia (maksimal 20 kata, informatif, istilah asing dicetak miring).
-  - Judul dalam Bahasa Inggris.
-- **Running Title (Judul Singkat Header)**:
-  - Judul pendek maksimal 5 kata untuk diletakkan pada header genap/ganjil.
-- **Data Seluruh Penulis**:
-  - Nama lengkap **TANPA gelar akademis** (dilarang mencantumkan S.Kom., M.Kom., Ph.D., dll.).
-  - Afiliasi institusi (Program Studi/Jurusan, Fakultas, Universitas, Negara).
-  - Alamat email aktif & tanda penulis korespondensi (*corresponding author*).
+#### 🎯 [NODE AKTIF: NODE A.1] — IDENTITAS & JUDUL NASKAH
+> [!IMPORTANT]
+> **PERTANYAAN NODE A.1 (HIGHLIGHT — JANGAN DILEWATI)**:
+> Mohon konfirmasikan identitas naskah dan data penulis berikut:
+> 1. **Judul Naskah**:
+>    - Judul Bahasa Indonesia (maksimal 20 kata, informatif, lugas, istilah asing dicetak miring).
+>    - Judul Bahasa Inggris (*Title in English*).
+> 2. **Running Title (Header Singkat)**:
+>    - Judul pendek maksimal 5 kata untuk header halaman naskah.
+> 3. **Data Penulis**:
+>    - Nama lengkap seluruh penulis **TANPA gelar akademis** (dilarang mencantumkan S.Kom., M.Kom., Ph.D., dsb.).
+>    - Afiliasi institusi (Program Studi/Jurusan, Fakultas, Universitas, Negara).
+>    - Alamat email aktif & tanda penulis korespondensi (*corresponding author*).
+>
+> **Kriteria Selesai**: Judul dwibahasa, running title $\le 5$ kata, dan data penulis tanpa gelar telah lengkap.
 
-#### Node A.2: Status Publikasi & Metadata Submit
-- Apakah naskah ini merupakan **Draft Submit Awal (*Author Submission Draft*)** atau **Naskah Diterima (*Accepted/Camera Ready*)**?
-  - *Catatan Mutlak*: Jika submit awal, metadata menggunakan format baku: `Vol. x, No. x, [Tahun], Page. 1-xx`, DOI: `10.52436/1.jutif.x.x.xxx`, dan `Received: [Tanggal Submit]`.
+#### 🎯 [NODE AKTIF: NODE A.2] — STATUS PUBLIKASI & METADATA SUBMIT
+> [!IMPORTANT]
+> **PERTANYAAN NODE A.2 (HIGHLIGHT — JANGAN DILEWATI)**:
+> Mohon konfirmasikan status naskah Anda:
+> - **[Opsi 1] Naskah Pengajuan Awal (*Author Submission Draft*)**
+>   *Standar baku JUTIF: Volume, Nomor, Tahun default `Vol. x, No. x, [Tahun]`, DOI draft `10.52436/1.jutif.x.x.xxx`, dan `Received: [Tanggal Hari Ini]`.*
+> - **[Opsi 2] Naskah Diterima (*Accepted / Camera-Ready*)**
+>   *Sebutkan rincian jika ada: Volume, Nomor, Halaman, DOI definitif, dan Tanggal Accepted.*
+>
+> **Kriteria Selesai**: Status publikasi terkunci dan metadata submit terpetakan.
 
-#### Node A.3: Abstrak Dwibahasa & Kata Kunci
-- **Abstrak Bahasa Inggris (*Abstract*)**: 150–200 kata, satu paragraf utuh, mencakup latar belakang ringkas, tujuan, metodologi, hasil utama, dan simpulan. **Dilarang memuat sitasi pustaka**.
-- **Kata Kunci (*Keywords*)**: 3–5 istilah penting berurutan alfabetis, dipisahkan koma.
-- **Abstrak Bahasa Indonesia**: Terjemahan formal dan presisi dari abstrak bahasa Inggris.
-- **Kata Kunci (Bahasa Indonesia)**: 3–5 kata kunci baku.
+#### 🎯 [NODE AKTIF: NODE A.3] — ABSTRAK DWIBAHASA & KATA KUNCI
+> [!IMPORTANT]
+> **PERTANYAAN NODE A.3 (HIGHLIGHT — JANGAN DILEWATI)**:
+> Mohon konfirmasikan teks abstrak dwibahasa:
+> 1. **Abstrak Bahasa Inggris (*Abstract*)**:
+>    - Panjang 150–200 kata dalam 1 paragraf utuh (mencakup background, objective, method, main results, conclusion).
+>    - **Dilarang memuat sitasi/rujukan pustaka**.
+> 2. **Kata Kunci (*Keywords*)**: 3–5 istilah penting terurut alfabetis, dipisahkan koma.
+> 3. **Abstrak Bahasa Indonesia**: Terjemahan formal dan presisi dari abstrak bahasa Inggris.
+> 4. **Kata Kunci (Bahasa Indonesia)**: 3–5 kata kunci baku terurut alfabetis.
+> *(Catatan: Jika naskah belum memiliki abstrak, asisten dapat menyusun draf abstrak untuk dikonfirmasi pengguna).*
+>
+> **Kriteria Selesai**: Abstrak dwibahasa dan kata kunci terverifikasi pengguna.
 
-#### Node A.4: Struktur Isi Naskah (Tata Letak 2 Kolom)
-Konfirmasikan detail isi untuk setiap bagian standar IMRaD JUTIF:
-1. **1. PENDAHULUAN (*Introduction*)**: Latar belakang, urgensi, studi literatur (*state of the art*), *research gap*, dan tujuan spesifik penelitian.
-2. **2. METODE PENELITIAN (*Research Method*)**: Alur penelitian, rancangan sistem/eksperimen, dataset, metrik evaluasi.
-3. **3. HASIL DAN PEMBAHASAN (*Results and Discussion*)**: Penyajian data hasil pengukuran, grafik/tabel evaluasi, interpretasi ilmiah, dan komparasi dengan penelitian terdahulu.
-4. **4. KESIMPULAN (*Conclusion*)**: Menjawab tujuan penelitian secara kuantitatif/kualitatif, kontribusi, serta limitasi/saran pengembangan.
-5. **UCAPAN TERIMA KASIH (*Acknowledgment*)** *(opsional)*: Lembaga pemberi hibah, instansi mitra, atau pihak pendukung.
+#### 🎯 [NODE AKTIF: NODE A.4] — STRUKTUR ISI NASKAH (TATA LETAK 2 KOLOM)
+> [!IMPORTANT]
+> **PERTANYAAN NODE A.4 (HIGHLIGHT — JANGAN DILEWATI)**:
+> Mohon konfirmasikan ketersediaan materi untuk struktur standar IMRaD JUTIF:
+> 1. **1. PENDAHULUAN (*Introduction*)**: Latar belakang, urgensi, penelitian terdahulu (*state of the art*), *research gap*, dan tujuan spesifik.
+> 2. **2. METODE PENELITIAN (*Research Method*)**: Tahapan alur riset, arsitektur sistem/eksperimen, dataset, metrik evaluasi.
+> 3. **3. HASIL DAN PEMBAHASAN (*Results and Discussion*)**: Data hasil pengukuran, grafik/tabel evaluasi, komparasi dengan penelitian terdahulu.
+> 4. **4. KESIMPULAN (*Conclusion*)**: Menjawab tujuan penelitian, kontribusi, keterbatasan, dan saran riset lanjut.
+> 5. **UCAPAN TERIMA KASIH (*Acknowledgment*)** *(opsional)*: Lembaga pemberi dana/hibah atau instansi mitra.
+>
+> **Kriteria Selesai**: Garis besar atau detail materi untuk tiap bab IMRaD telah terpetakan.
 
-#### Node A.5: Penanganan Gambar, Tabel, & Rumus Matematika
-- **Gambar & Diagram**:
-  - *Pilihan A (Lampirkan Sendiri)*: User menyediakan file gambar (PNG/JPG, $\ge 300\text{ DPI}$).
-  - *Pilihan B (Ekstraksi dari Proyek)*: Asisten men-generate/mengekstrak arsitektur sistem, flowchart, atau ERD dari kode proyek riil.
-  - Caption gambar diletakkan di **bawah gambar** (`Gambar 1. Judul Gambar`).
-- **Tabel Standar Tiga Garis IEEE**:
-  - Tiga garis horizontal (atas 1/2 pt, bawah header 1/2 pt, bawah tabel 1/2 pt), tanpa garis vertikal. Judul di **atas tabel** (`Tabel 1. Judul Tabel`).
-  - Definisi lebar kolom eksplisit (`col_widths`) pas batas teks (9070 dxa), padding sel vertikal 80 dxa, tidak ada huruf kapital sembarangan (*No ALL-CAPS*).
-- **Persamaan Matematika (Native OMML)**:
-  - Sintaks LaTeX dikonversi menjadi objek matematika Word asli (`<m:oMath>`) dengan penomoran rata kanan `(1)`.
+#### 🎯 [NODE AKTIF: NODE A.5] — PENANGANAN GAMBAR, TABEL IEEE, & RUMUS OMML
+> [!IMPORTANT]
+> **PERTANYAAN NODE A.5 (HIGHLIGHT — JANGAN DILEWATI)**:
+> Mohon tentukan sumber visual dan komponen matematis dalam naskah:
+> - **Gambar / Diagram**:
+>   - *[Pilihan A]* Pengguna melampirkan file gambar/arsitektur sendiri ($\ge 300\text{ DPI}$).
+>   - *[Pilihan B]* Asisten mengekstrak diagram (flowchart, ERD, arsitektur) langsung dari kode riil proyek.
+>   *(Caption wajib di bawah gambar, misal `Gambar 1. Arsitektur Sistem`)*.
+> - **Tabel Standar Tiga Garis IEEE**:
+>   - 3 garis horizontal (tanpa garis vertikal), lebar kolom pas batas teks (9070 dxa), padding sel vertikal 80 dxa, judul di atas (`Tabel 1. Hasil Evaluasi`).
+> - **Persamaan Matematika Native OMML**:
+>   - Apakah naskah memuat rumus/formula matematika? Jika ya, lampirkan rumus (akan dirender native Office Math `<m:oMath>` dengan nomor rata kanan `(1)`).
+>
+> **Kriteria Selesai**: Sumber gambar, tabel, dan kebutuhan rumus matematika terkonfirmasi.
 
-#### Node A.6: Referensi Ilmiah Standar IEEE Style
-- Minimal 10–15 referensi primer (minimal 80% artikel jurnal ilmiah bereputasi 5 tahun terakhir).
-- Sitasi berurutan sesuai kemunculan dalam teks menggunakan angka dalam kurung siku: `[1]`, `[2]`, `[3]–[5]`.
-- Wajib menyertakan DOI yang valid dan dapat ditelusuri. **Dilarang keras mengarang referensi fiktif**.
-- **Kondisi Data Minim**: Jika pengguna belum memiliki daftar referensi atau hanya memberikan judul/topik, **asisten WAJIB mengaktifkan skill `academic-research`** untuk menelusuri artikel jurnal ilmiah riil ($\le 5$ tahun terakhir), menyajikan Tabel Verifikasi Literatur kepada pengguna, dan menunggu persetujuan pengguna sebelum melakukan sitasi.
+#### 🎯 [NODE AKTIF: NODE A.6] — REFERENSI ILMIAH STANDAR IEEE STYLE
+> [!IMPORTANT]
+> **PERTANYAAN NODE A.6 (HIGHLIGHT — JANGAN DILEWATI)**:
+> Mohon konfirmasikan daftar referensi ilmiah:
+> - Minimal 10–15 referensi primer (minimal 80% jurnal ilmiah 5 tahun terakhir dengan tautan DOI valid).
+> - Format sitasi: IEEE Style berurutan `[1]`, `[2]`, `[3]–[5]`.
+> - **Jika data referensi minim/belum tersedia**:
+>   *Asisten WAJIB mengaktifkan skill `academic-research` untuk menelusuri literatur riil, menampilkan Tabel Verifikasi Literatur dengan DOI valid, dan meminta persetujuan pengguna sebelum melakukan sitasi.*
+>
+> **Kriteria Selesai**: Daftar referensi primer dengan DOI valid telah diverifikasi dan disetujui pengguna.
 
 ---
 
-### 🟢 CABANG NODE B: PROTOKOL PERTANYAAN LANJUTAN LAPORAN AKADEMIK RESMI
+### 🟢 CABANG NODE B: PROTOKOL INTAKE BERTAHAP LAPORAN AKADEMIK RESMI
 
-Jika pengguna memilih **[Pilihan B] Format Laporan Akademik Resmi**, ajukan pertanyaan lanjutan terstruktur berikut:
+Jika pengguna memilih **[Pilihan B]**, asisten wajib mengeksekusi Node B.1 s.d. B.6 secara berurutan tanpa melewatkan satupun:
 
-#### Node B.1: Model & Karakteristik Laporan
-- **Tipe B.1.1: Laporan Formal / Komprehensif**:
-  - Peruntukan: Laporan Kerja Praktik (KP), Skripsi / Tugas Akhir, Laporan Proyek Akhir, Proposal Penelitian, Tugas Besar Komprehensif.
-  - Karakteristik: Memiliki halaman sampul penuh, halaman pelengkap awal (pengesahan, pernyataan, kata pengantar, daftar isi/tabel/gambar), dan bab formal (BAB I s.d. BAB V).
-- **Tipe B.1.2: Laporan Praktikum / Panduan Hands-on Modular / Langkah Teknis**:
-  - Peruntukan: Laporan mingguan praktikum, modul hands-on, tutorial instalasi tools teknis, pengerjaan lab mandiri.
-  - Karakteristik: Mengalir cepat dan modular (*Tujuan, Alat & Bahan, Langkah-Langkah Pengerjaan dengan CLI & tangkapan layar, Pengujian, Kesimpulan*).
+#### 🎯 [NODE AKTIF: NODE B.1] — MODEL & KARAKTERISTIK LAPORAN
+> [!IMPORTANT]
+> **PERTANYAAN NODE B.1 (HIGHLIGHT — JANGAN DILEWATI)**:
+> Jenis dokumen akademik apa yang sedang Anda susun?
+>
+> - **[Tipe B.1.1] Laporan Formal Komprehensif (Buku Pedoman Unsoed)**
+>   *Peruntukan: Laporan Kerja Praktik (KP), Skripsi / Tugas Akhir, Proposal Penelitian, Laporan Magang, Tugas Besar Komprehensif.*
+>   *Karakteristik: Halaman sampul penuh, halaman pelengkap awal (pengesahan, pernyataan keaslian, kata pengantar, daftar isi/tabel/gambar), dan bab formal (BAB I s.d. BAB V).*
+>
+> - **[Tipe B.1.2] Laporan Praktikum / Panduan Hands-on Modular / Langkah Teknis**
+>   *Peruntukan: Laporan mingguan praktikum, tutorial instalasi tools, lembar kerja lab mandiri.*
+>   *Karakteristik: Memakai kotak identitas lab (*Lab Header Box*) di halaman 1, mengalir cepat tanpa sampul terpisah (Tujuan, Alat & Bahan, Langkah Pengerjaan & Screenshot CLI, Pengujian, Kesimpulan).*
+>
+> **Kriteria Selesai**: Model dokumen terkunci pada Tipe B.1.1 atau Tipe B.1.2.
 
-#### Node B.2: Desain Sampul & Identitas Dokumen
-- **Gaya Sampul Penuh (*Full Cover Page*)**:
-  - Judul naskah membentuk **piramida terbalik (segitiga ke bawah)**: Times New Roman 12 pt Bold Center, istilah asing miring (*Bold Italic*), baris 1 paling panjang $>$ baris 2 lebih pendek $>$ baris 3 semakin pendek. Tanpa baris kosong di batas margin atas 4 cm.
-  - Logo resmi Unsoed transparan di tengah ($5.5\text{ cm} \times 5.5\text{ cm}$).
-  - Identitas penyusun ("Oleh:\nNama Lengkap\nNIM").
-  - Identitas institusi di bagian bawah (*KEMENTERIAN PENDIDIKAN TINGGI, SAINS, DAN TEKNOLOGI / UNIVERSITAS JENDERAL SOEDIRMAN / FAKULTAS TEKNIK / JURUSAN INFORMATIKA / PURBALINGGA / [TAHUN]*).
-- **Gaya Header Identitas Praktikum (*Lab Header Box*)**:
-  - Digunakan untuk Tipe B.1.2: Kotak identitas formal di bagian atas halaman 1 (Mata Kuliah, Modul/Praktikum, Nama, NIM, Kelas, Dosen/Asisten) sehingga langsung mengalir ke materi tanpa membuang halaman cover.
+#### 🎯 [NODE AKTIF: NODE B.2] — DESAIN SAMPUL & IDENTITAS DOKUMEN
+> [!IMPORTANT]
+> **PERTANYAAN NODE B.2 (HIGHLIGHT — JANGAN DILEWATI)**:
+> Mohon lengkapi identitas dokumen untuk penyusunan sampul:
+> 1. **Judul Laporan**:
+>    - Judul lengkap (akan diformat **Piramida Terbalik / Segitiga ke Bawah**: baris 1 paling panjang $>$ baris 2 lebih pendek $>$ baris 3 semakin pendek, TNR 12 pt Bold, istilah asing miring *Bold Italic*, terletak tepat di batas margin atas 4 cm).
+> 2. **Identitas Penyusun**:
+>    - Nama Lengkap Penyusun.
+>    - Nomor Induk Mahasiswa (NIM).
+> 3. **Identitas Lembaga & Tahun**:
+>    - Format baku: `KEMENTERIAN PENDIDIKAN TINGGI, SAINS, DAN TEKNOLOGI` / `UNIVERSITAS JENDERAL SOEDIRMAN` / `FAKULTAS TEKNIK` / `JURUSAN INFORMATIKA` / `PURBALINGGA` / `[Tahun]`.
+>    *(Jika Tipe B.1.2: sebutkan Mata Kuliah, Modul Praktikum, Kelas, dan Nama Dosen/Asisten Praktikum)*.
+>
+> **Kriteria Selesai**: Judul piramida terbalik dan data penyusun lengkap terkonfirmasi.
 
-#### Node B.3: Seleksi Halaman Pelengkap Awal (Checklist Checklist Ya/Tidak)
-*Tanyakan kepada user halaman pelengkap mana saja yang diperlukan*:
-- [ ] **Halaman Judul Bagian Dalam** (Ya/Tidak)
-- [ ] **Halaman Pernyataan Keaslian** (Ya/Tidak)
-- [ ] **Halaman Pengesahan / Persetujuan** (Ya/Tidak)
-  - *Jika Ya, minta data*: Nama Pembimbing 1, Pembimbing 2 / Pembimbing Lapangan, NIP, serta Penguji / Ketua Jurusan.
-- [ ] **Kata Pengantar** (Ya/Tidak)
-- [ ] **Abstrak & Abstract (Dwibahasa)** (Ya/Tidak)
-- [ ] **Daftar Isi, Daftar Tabel, Daftar Gambar, Daftar Lampiran** (Secara otomatis di-generate dan divalidasi nomor halamannya).
+#### 🎯 [NODE AKTIF: NODE B.3] — SELEKSI HALAMAN PELENGKAP AWAL
+> [!IMPORTANT]
+> **PERTANYAAN NODE B.3 (HIGHLIGHT — JANGAN DILEWATI)**:
+> *(Khusus Tipe B.1.1)* Mohon pilih halaman pelengkap mana saja yang diperlukan:
+> - [ ] **1. Halaman Judul Bagian Dalam** (Ya / Tidak)
+> - [ ] **2. Halaman Pernyataan Keaslian** (Ya / Tidak)
+> - [ ] **3. Halaman Pengesahan / Persetujuan** (Ya / Tidak)
+>   *(Jika Ya, sebutkan: Dosen Pembimbing 1, Pembimbing 2/Lapangan, NIP, serta Penguji/Ketua Jurusan)*.
+> - [ ] **4. Kata Pengantar** (Ya / Tidak)
+> - [ ] **5. Abstrak (Bahasa Indonesia) & Abstract (Bahasa Inggris)** (Ya / Tidak)
+> - [ ] **6. Daftar Isi, Daftar Tabel, Daftar Gambar, Daftar Lampiran** (Otomatis dibuat generator).
+>
+> **Kriteria Selesai**: Checklist halaman pelengkap dan data dosen pembimbing/penguji telah dikonfirmasi.
 
-#### Node B.4: Struktur Bab Pokok (Tata Letak 1 Kolom Margin 4-4-3-3)
-1. **BAB I PENDAHULUAN**: Latar Belakang Masalah, Perumusan Masalah, Batasan Masalah, Tujuan, Manfaat.
-2. **BAB II LANDASAN TEORI / TINJAUAN PUSTAKA**: Landasan konseptual, kajian pustaka, penelitian terdahulu.
-3. **BAB III METODOLOGI PENELITIAN / PELAKSANAAN KERJA PRAKTIK**: Gambaran umum instansi/sistem, metodologi pengembangan, tahapan perancangan, arsitektur.
-4. **BAB IV HASIL DAN PEMBAHASAN / IMPLEMENTASI DAN PENGUJIAN**: Implementasi kode/modul, skenario pengujian, tabel hasil uji, analisis performa/kebergunaan.
-5. **BAB V KESIMPULAN DAN SARAN**: Kesimpulan objektif dan rekomendasi perbaikan di masa depan.
-6. **DAFTAR PUSTAKA**: Standar APA Style.
-7. **LAMPIRAN** *(opsional)*: Kode sumber, kuesioner, transkrip wawancara, surat keterangan.
+#### 🎯 [NODE AKTIF: NODE B.4] — STRUKTUR BAB POKOK (TATA LETAK MARGIN 4-4-3-3)
+> [!IMPORTANT]
+> **PERTANYAAN NODE B.4 (HIGHLIGHT — JANGAN DILEWATI)**:
+> Mohon konfirmasikan outline materi bab pokok Anda:
+> 1. **BAB I PENDAHULUAN**: Latar belakang masalah, perumusan masalah, batasan masalah, tujuan, dan manfaat.
+> 2. **BAB II LANDASAN TEORI / TINJAUAN PUSTAKA**: Kajian teoritis, metodologi pengembangan, penelitian terdahulu.
+> 3. **BAB III METODOLOGI PENELITIAN / PELAKSANAAN KP**: Gambaran umum instansi/sistem, tahapan perancangan, arsitektur.
+> 4. **BAB IV HASIL DAN PEMBAHASAN / IMPLEMENTASI**: Implementasi modul/kode, skenario pengujian, tabel hasil uji, analisis.
+> 5. **BAB V KESIMPULAN DAN SARAN**: Kesimpulan objektif dan saran perbaikan ke depan.
+> 6. **LAMPIRAN** *(opsional)*: Kode sumber, kuesioner, transkrip, surat keterangan.
+>
+> **Kriteria Selesai**: Garis besar atau detail materi tiap bab pokok telah dipetakan.
 
-#### Node B.5: Visual, Diagram, Tabel Tiga Garis Akademik, & Rumus
-- **Penomoran Halaman Bebas Duplikasi**:
-  - Halaman sampul tanpa nomor halaman.
-  - Bagian awal: Angka Romawi kecil (`i, ii, iii...`) di sudut kanan atas header. Footer dikosongkan mutlak.
-  - Bagian pokok: Angka Arab (`1, 2, 3...`) di sudut kanan atas header. Halaman pertama bab kosong di header. Footer dikosongkan mutlak (`is_linked_to_previous = False`).
-- **Tabel Formal Akademik Tiga Garis**:
-  - Header abu-abu `#F1F5F9`, teks bold rata tengah, berulang di setiap halaman baru (`w:tblHeader`), baris tidak terbelah (`w:cantSplit`), lebar tabel pas batas margin (7.937 twips / ~14 cm). Judul di atas: `Tabel 1. Judul Tabel`.
-- **Gambar & Diagram**:
-  - Resolusi $\ge 300\text{ DPI}$, rata tengah, judul di bawah: `Gambar 1. Judul Gambar`.
-- **Persamaan Matematika Native OMML**:
-  - Render native Word (`<m:oMath>`) dengan penomoran rata kanan `(1)`.
+#### 🎯 [NODE AKTIF: NODE B.5] — VISUAL, DIAGRAM, TABEL TIGA GARIS, & RUMUS OMML
+> [!IMPORTANT]
+> **PERTANYAAN NODE B.5 (HIGHLIGHT — JANGAN DILEWATI)**:
+> Mohon konfirmasikan komponen visual dan aturan penomoran:
+> 1. **Visual & Diagram**:
+>    - *[Pilihan A]* Lampirkan file gambar/diagram mandiri ($\ge 300\text{ DPI}$).
+>    - *[Pilihan B]* Asisten men-generate/mengekstrak diagram arsitektur, flowchart, atau ERD dari kode riil proyek.
+>    *(Judul diletakkan di bawah gambar: `Gambar 1. Arsitektur Sistem`)*.
+> 2. **Tabel Tiga Garis Akademik**:
+>    - Header abu-abu `#F1F5F9`, teks tebal center, `w:tblHeader`, `w:cantSplit`, judul di atas: `Tabel 1. Hasil Pengujian`.
+> 3. **Rumus Matematika Native OMML**:
+>    - Apakah ada rumus perhitungan? (Akan dikonversi ke `<m:oMath>` dengan penomoran rata kanan `(1)`).
+> 4. **Verifikasi Penomoran Halaman Bebas Duplikasi**:
+>    - Sampul tanpa nomor, bagian awal Romawi kecil (`i, ii...`) di header kanan atas, bagian pokok Arab (`1, 2...`) di header kanan atas, footer kosong mutlak (`is_linked_to_previous = False`).
+>
+> **Kriteria Selesai**: Kebutuhan visual, tabel, rumus, dan format penomoran disepakati.
 
-#### Node B.6: Daftar Pustaka Standar APA Style
-- Terurut alfabetis (A–Z), spasi tunggal (1.0), *space after* 6 pt, dan *hanging indent* 1.27 cm (720 dxa). Format: `Author, A. A. (Tahun). Judul artikel/buku. *Nama Jurnal/Penerbit*, Volume(Nomor), Halaman. https://doi.org/...`
-- **Kondisi Data Minim**: Jika pengguna belum memiliki daftar referensi atau hanya memberikan judul/topik, **asisten WAJIB mengaktifkan skill `academic-research`** untuk menelusuri artikel jurnal ilmiah riil ($\le 5$ tahun terakhir), menyajikan Tabel Verifikasi Literatur kepada pengguna, dan menunggu persetujuan pengguna sebelum melakukan sitasi.
+#### 🎯 [NODE AKTIF: NODE B.6] — DAFTAR PUSTAKA STANDAR APA STYLE & VERIFIKASI RISET
+> [!IMPORTANT]
+> **PERTANYAAN NODE B.6 (HIGHLIGHT — JANGAN DILEWATI)**:
+> Mohon konfirmasikan rujukan pustaka Anda:
+> - Format standar: **APA Style** (Alfabetis A–Z, spasi tunggal, hanging indent 1.27 cm, memuat tautan DOI aktif).
+> - **Jika data referensi belum ada atau minim**:
+>   *Asisten WAJIB mengaktifkan skill `academic-research` untuk mencari kandidat artikel jurnal terbitan 5 tahun terakhir, menyajikan Tabel Verifikasi Literatur dengan DOI valid, dan meminta persetujuan pengguna sebelum dimasukkan ke dalam daftar pustaka.*
+>
+> **Kriteria Selesai**: Seluruh referensi berformat APA dan telah lolos verifikasi tautan DOI aktif.
 
 ---
 
