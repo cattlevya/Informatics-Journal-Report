@@ -138,7 +138,7 @@ def fmt_run(r, size=12, bold=False, italic=False, color="000000", sup=False, sub
     return r
 
 def fmt_par(p, align=None, before=0, after=0, line=1.5, first=None, left=None, right=None,
-            hanging=None, keep_next=None, keep_lines=None, page_break_before=None):
+            hanging=None, keep_next=None, keep_lines=None, page_break_before=None, snap_to_grid=None):
     pf = p.paragraph_format
     if align is not None:
         p.alignment = align
@@ -162,6 +162,11 @@ def fmt_par(p, align=None, before=0, after=0, line=1.5, first=None, left=None, r
         pf.keep_together = keep_lines
     if page_break_before is not None:
         pf.page_break_before = page_break_before
+    if snap_to_grid is not None:
+        pPr = p._p.get_or_add_pPr()
+        val = "1" if snap_to_grid else "0"
+        sg = parse_xml(f'<w:snapToGrid {nsdecls("w")} w:val="{val}"/>')
+        insert_ordered(pPr, sg, PPR_ORDER)
     return p
 
 def add_tab_stop(p, pos_twips: int, val: str = "right", leader: str = "dot"):
@@ -615,7 +620,7 @@ def build_cover_page(doc, data: Dict[str, Any], logo_path: str):
     # 1. Judul Laporan (Piramida Terbalik / Segitiga ke Bawah)
     # Dibuat dalam SATU paragraf tunggal di paling atas dokumen (tanpa baris kosong di atasnya)
     p_title = doc.add_paragraph()
-    fmt_par(p_title, align=WD_ALIGN_PARAGRAPH.CENTER, before=0, after=16, line=1.15, keep_next=True)
+    fmt_par(p_title, align=WD_ALIGN_PARAGRAPH.CENTER, before=0, after=12, line=1.15, keep_next=True, snap_to_grid=False)
 
     for idx, line in enumerate(title_lines):
         if idx > 0:
@@ -625,35 +630,35 @@ def build_cover_page(doc, data: Dict[str, Any], logo_path: str):
 
     # 2. Jenis Laporan (Times New Roman 12 pt Bold Center)
     p_dt = doc.add_paragraph()
-    fmt_par(p_dt, align=WD_ALIGN_PARAGRAPH.CENTER, before=18, after=20, line=1.15, keep_next=True)
+    fmt_par(p_dt, align=WD_ALIGN_PARAGRAPH.CENTER, before=10, after=14, line=1.15, keep_next=True, snap_to_grid=False)
     r_dt = p_dt.add_run(doc_type)
     fmt_run(r_dt, size=12, bold=True)
 
-    # 3. Logo Resmi Unsoed
+    # 3. Logo Resmi Unsoed (5.0 cm x 5.0 cm presisi)
     p_logo = doc.add_paragraph()
-    fmt_par(p_logo, align=WD_ALIGN_PARAGRAPH.CENTER, before=0, after=20, line=1.0, keep_next=True)
+    fmt_par(p_logo, align=WD_ALIGN_PARAGRAPH.CENTER, before=0, after=14, line=1.0, keep_next=True, snap_to_grid=False)
     logo_exists = os.path.exists(logo_path)
     if logo_exists:
         r_logo = p_logo.add_run()
-        r_logo.add_picture(logo_path, width=Cm(5.5), height=Cm(5.5))
+        r_logo.add_picture(logo_path, width=Cm(5.0), height=Cm(5.0))
     else:
         r_missing = p_logo.add_run("[LOGO UNIVERSITAS JENDERAL SOEDIRMAN]")
         fmt_run(r_missing, size=11, bold=True, italic=True)
 
     # 4. Penyusun ("Oleh:\nNama\nNIM")
     p_oleh = doc.add_paragraph()
-    fmt_par(p_oleh, align=WD_ALIGN_PARAGRAPH.CENTER, before=12, after=4, line=1.15, keep_next=True)
+    fmt_par(p_oleh, align=WD_ALIGN_PARAGRAPH.CENTER, before=8, after=2, line=1.15, keep_next=True, snap_to_grid=False)
     r_oleh = p_oleh.add_run("Oleh:")
     fmt_run(r_oleh, size=12, bold=True)
 
     for author in authors:
         p_a = doc.add_paragraph()
-        fmt_par(p_a, align=WD_ALIGN_PARAGRAPH.CENTER, before=0, after=1, line=1.15, keep_next=True)
+        fmt_par(p_a, align=WD_ALIGN_PARAGRAPH.CENTER, before=0, after=1, line=1.15, keep_next=True, snap_to_grid=False)
         r_name = p_a.add_run(author.get("name", "").upper())
         fmt_run(r_name, size=12, bold=True)
 
         p_nim = doc.add_paragraph()
-        fmt_par(p_nim, align=WD_ALIGN_PARAGRAPH.CENTER, before=0, after=4, line=1.15, keep_next=True)
+        fmt_par(p_nim, align=WD_ALIGN_PARAGRAPH.CENTER, before=0, after=4, line=1.15, keep_next=True, snap_to_grid=False)
         r_nim = p_nim.add_run(author.get("nim", ""))
         fmt_run(r_nim, size=12, bold=False)
 
@@ -674,22 +679,22 @@ def build_cover_page(doc, data: Dict[str, Any], logo_path: str):
             inst_lines.append(city_raw)
     inst_lines.append(year)
 
-    # Perhitungan gap vertikal adaptif (Adaptive Vertical Spacing)
-    # Menjamin blok Kementerian & Institusi selalu presisi di batas margin bawah (3 cm)
-    # dan tidak mengambang di tengah saat judul/penulis pendek, bebas overflow ke halaman 2.
-    budget = 290.0
-    budget -= len(title_lines) * 16.0
-    budget -= max(1, len(authors)) * 35.0
-    budget += (6 - len(inst_lines)) * 17.0
+    # Perhitungan gap vertikal adaptif (Adaptive Vertical Spacing anti-overflow)
+    # Area aktif cetak A4 margin 4-4-3-3 adalah 643.5 pt.
+    # Seluruh komponen sampul dijamin 100% berada dalam 1 halaman tunggal tanpa overflow ke halaman 2.
+    budget = 240.0
+    budget -= len(title_lines) * 14.0
+    budget -= max(1, len(authors)) * 32.0
+    budget -= max(0, len(inst_lines) - 4) * 14.0
     if not logo_exists:
-        budget += 130.0
+        budget += 110.0
 
-    gap_bottom = max(24, min(240, int(budget - 15.0)))
+    gap_bottom = max(18, min(120, int(budget - 25.0)))
 
     for idx, iline in enumerate(inst_lines):
         p_i = doc.add_paragraph()
         space_top = gap_bottom if idx == 0 else 1
-        fmt_par(p_i, align=WD_ALIGN_PARAGRAPH.CENTER, before=space_top, after=0, line=1.15, keep_next=(idx < len(inst_lines) - 1))
+        fmt_par(p_i, align=WD_ALIGN_PARAGRAPH.CENTER, before=space_top, after=0, line=1.15, keep_next=(idx < len(inst_lines) - 1), snap_to_grid=False)
         r_i = p_i.add_run(iline)
         fmt_run(r_i, size=12, bold=True)
 
@@ -995,35 +1000,60 @@ def build_abstract_page(doc, data: Dict[str, Any]):
 def build_toc_page(doc, toc_entries: List[Dict[str, Any]], title="DAFTAR ISI"):
     p_h = doc.add_paragraph()
     fmt_par(p_h, align=WD_ALIGN_PARAGRAPH.CENTER, before=0, after=18, line=1.5, keep_next=True)
-    r_h = p_h.add_run(title)
+    r_h = p_h.add_run(title.upper())
     fmt_run(r_h, size=12, bold=True)
 
-    # Header kolom: kata 'Halaman' di margin kanan (sesuai standar formal Unsoed)
-    p_hdr = doc.add_paragraph()
-    fmt_par(p_hdr, align=WD_ALIGN_PARAGRAPH.RIGHT, before=0, after=6, line=1.5)
-    r_hdr_r = p_hdr.add_run("Halaman")
-    fmt_run(r_hdr_r, size=12, bold=False)
+    # Catatan: Kata 'Halaman' ditiadakan di atas nomor halaman sesuai format resmi Unsoed.
+    is_fig_or_table = any(k in title.upper() for k in ["GAMBAR", "TABEL", "LAMPIRAN"])
 
     for entry in toc_entries:
         level = entry.get("level", 1)
-        name = entry.get("title", "")
+        raw_name = entry.get("title", "")
         page = str(entry.get("page", ""))
-        is_bold = entry.get("bold", (level == 1))
 
         p = doc.add_paragraph()
-        left_indent = 0
-        if level == 2:
-            left_indent = 400   # ~0.7 cm
-        elif level == 3:
-            left_indent = 800   # ~1.4 cm
 
-        # Spasi 1.5 spasi standar Buku Pedoman Unsoed
-        fmt_par(p, align=WD_ALIGN_PARAGRAPH.LEFT, before=2, after=2, line=1.5, left=left_indent)
-        add_tab_stop(p, pos_twips=TEXT_WIDTH_TWIPS, val="right", leader="dot")
+        if is_fig_or_table:
+            # Format Daftar Gambar / Tabel / Lampiran:
+            # - Rata kiri (left=0)
+            # - Prefix "Gambar X." / "Tabel X." / "Lampiran X." TEBAL (BOLD)
+            # - Keterangan gambar/tabel REGULAR (istilah asing dicetak miring)
+            # - Dot leaders menuju nomor halaman
+            # - Nomor halaman REGULAR (tidak bold)
+            fmt_par(p, align=WD_ALIGN_PARAGRAPH.LEFT, before=2, after=2, line=1.5, left=0)
+            add_tab_stop(p, pos_twips=TEXT_WIDTH_TWIPS, val="right", leader="dot")
 
-        append_markdown_text(p, name, default_size=12, default_bold=is_bold)
-        r_pg = p.add_run(f"\t{page}")
-        fmt_run(r_pg, size=12, bold=is_bold)
+            m_prefix = re.match(r'^(Gambar\s+\d+[\.\:]?|Tabel\s+\d+[\.\:]?|Lampiran\s+\d+[\.\:]?)\s*(.*)$', raw_name, re.IGNORECASE)
+            if m_prefix:
+                prefix_txt = m_prefix.group(1).rstrip('.') + '.'
+                caption_txt = m_prefix.group(2).strip()
+                r_pfx = p.add_run(f"{prefix_txt} ")
+                fmt_run(r_pfx, size=12, bold=True)
+                append_markdown_text(p, caption_txt, default_size=12, default_bold=False)
+            else:
+                append_markdown_text(p, raw_name, default_size=12, default_bold=False)
+
+            r_pg = p.add_run(f"\t{page}")
+            fmt_run(r_pg, size=12, bold=False)
+        else:
+            # Format Daftar Isi:
+            # - Level 1 (BAB I, DAFTAR ISI, DAFTAR PUSTAKA): Flush left (left=0), REGULAR font, nomor halaman regular.
+            # - Level 2 (1.1 Latar Belakang): Indent 400 twips (~0.7 cm), REGULAR font.
+            # - Level 3 (1.1.1 ...): Indent 800 twips (~1.4 cm), REGULAR font.
+            left_indent = 0
+            if level == 2:
+                left_indent = 400   # ~0.7 cm
+            elif level == 3:
+                left_indent = 800   # ~1.4 cm
+
+            fmt_par(p, align=WD_ALIGN_PARAGRAPH.LEFT, before=2, after=2, line=1.5, left=left_indent)
+            add_tab_stop(p, pos_twips=TEXT_WIDTH_TWIPS, val="right", leader="dot")
+
+            is_bold = entry.get("bold", False)
+
+            append_markdown_text(p, raw_name, default_size=12, default_bold=is_bold)
+            r_pg = p.add_run(f"\t{page}")
+            fmt_run(r_pg, size=12, bold=is_bold)
 
 # -----------------------------------------------------------------------------
 # GENERATOR DOKUMEN BERBASIS JSON
@@ -1060,10 +1090,19 @@ def build_report_from_json(data: Dict[str, Any], output_path: str, logo_path: Op
         setup_page_number_header(sec0, fmt="decimal", start_num=1, align=WD_ALIGN_PARAGRAPH.RIGHT, different_first_page=False)
         build_lab_header_block(doc, data)
     elif include_cover:
-        # Standar full cover page
+        # Standar full cover page (Tepat 1 halaman tunggal bebas nomor halaman)
         sec0.different_first_page_header_footer = True
         sec0.header.is_linked_to_previous = False
         sec0.footer.is_linked_to_previous = False
+        for hdr in [sec0.header, sec0.first_page_header]:
+            if hdr.paragraphs:
+                hdr.paragraphs[0].text = ""
+        for ftr in [sec0.footer, sec0.first_page_footer]:
+            if ftr.paragraphs:
+                ftr.paragraphs[0].text = ""
+        for elem in sec0._sectPr.xpath('w:pgNumType'):
+            sec0._sectPr.remove(elem)
+
         build_cover_page(doc, data, logo_path)
 
     # SECTION 1: HALAMAN PELENGKAP AWAL (Angka Romawi i, ii, iii... di Kanan Atas)
@@ -1378,6 +1417,14 @@ def build_report_from_markdown(md_path: str, output_path: str, logo_path: Option
     sec_cover.different_first_page_header_footer = True
     sec_cover.header.is_linked_to_previous = False
     sec_cover.footer.is_linked_to_previous = False
+    for hdr in [sec_cover.header, sec_cover.first_page_header]:
+        if hdr.paragraphs:
+            hdr.paragraphs[0].text = ""
+    for ftr in [sec_cover.footer, sec_cover.first_page_footer]:
+        if ftr.paragraphs:
+            ftr.paragraphs[0].text = ""
+    for elem in sec_cover._sectPr.xpath('w:pgNumType'):
+        sec_cover._sectPr.remove(elem)
 
     build_cover_page(doc, data_header, logo_path)
 
@@ -1398,6 +1445,8 @@ def build_report_from_markdown(md_path: str, output_path: str, logo_path: Option
     code_buffer = []
     table_buffer = []
     in_daftar_isi = False
+    is_fig_or_table_list = False
+    has_started_prelim = False
     has_started_body = False
 
     def flush_table():
@@ -1422,6 +1471,13 @@ def build_report_from_markdown(md_path: str, output_path: str, logo_path: Option
 
         # Lewati komentar HTML markdown
         if st.startswith('<!--') and '-->' in st:
+            i += 1
+            continue
+
+        # Handle garis pemisah halaman eksplisit (--- / ***)
+        if st in ('---', '***', '___'):
+            flush_table()
+            doc.add_page_break()
             i += 1
             continue
 
@@ -1481,6 +1537,7 @@ def build_report_from_markdown(md_path: str, output_path: str, logo_path: Option
         if st.startswith('## BAB ') or st.startswith('# BAB '):
             flush_table()
             in_daftar_isi = False
+            is_fig_or_table_list = False
             heading_txt = re.sub(r'^#+\s*', '', st).strip()
             is_bab1 = ('BAB I' in heading_txt) and not has_started_body
 
@@ -1521,19 +1578,21 @@ def build_report_from_markdown(md_path: str, output_path: str, logo_path: Option
             flush_table()
             sub_title = st[3:].strip()
             if sub_title.upper() in ['PERNYATAAN', 'LEMBAR PENGESAHAN', 'KATA PENGANTAR', 'ABSTRAK', 'DAFTAR ISI', 'DAFTAR GAMBAR', 'DAFTAR TABEL', 'DAFTAR LAMPIRAN']:
+                # Setiap halaman pelengkap awal berada pada halaman tersendiri (tidak bertumpuk)
+                if has_started_prelim:
+                    doc.add_page_break()
+                has_started_prelim = True
+
                 in_daftar_isi = (sub_title.upper() == 'DAFTAR ISI' or 'DAFTAR' in sub_title.upper())
+                is_fig_or_table_list = sub_title.upper() in ['DAFTAR GAMBAR', 'DAFTAR TABEL', 'DAFTAR LAMPIRAN']
+
                 p_hd = doc.add_paragraph()
                 fmt_par(p_hd, align=WD_ALIGN_PARAGRAPH.CENTER, before=18, after=18, line=1.5, keep_next=True)
                 append_markdown_text(p_hd, sub_title.upper(), default_size=12, default_bold=True)
-                if in_daftar_isi:
-                    # Tambahkan header kolom 'Halaman' di margin kanan
-                    p_col = doc.add_paragraph()
-                    fmt_par(p_col, align=WD_ALIGN_PARAGRAPH.RIGHT, before=0, after=6, line=1.5)
-                    r_h_col = p_col.add_run("Halaman")
-                    fmt_run(r_h_col, size=12, bold=False)
             elif re.match(r'^\d+\.\d+', sub_title):
                 # Subbab 1.1 Judul Subbab
                 in_daftar_isi = False
+                is_fig_or_table_list = False
                 p_s = doc.add_paragraph()
                 fmt_par(p_s, align=WD_ALIGN_PARAGRAPH.LEFT, before=12, after=4, line=1.5, keep_next=True)
                 append_markdown_text(p_s, sub_title, default_size=12, default_bold=True)
@@ -1552,6 +1611,7 @@ def build_report_from_markdown(md_path: str, output_path: str, logo_path: Option
                 fmt_run(r_rf, size=12, bold=True)
             else:
                 in_daftar_isi = False
+                is_fig_or_table_list = False
                 if not has_started_body:
                     has_started_body = True
                     setup_page_number_header(doc.sections[-1], fmt="decimal", start_num=1, align=WD_ALIGN_PARAGRAPH.RIGHT, different_first_page=False)
@@ -1571,23 +1631,43 @@ def build_report_from_markdown(md_path: str, output_path: str, logo_path: Option
             i += 1
             continue
 
-        # Handle Item Daftar Isi dengan Dot Leaders
+        # Handle Item Daftar Isi / Gambar / Tabel dengan Dot Leaders
         if in_daftar_isi and ('...' in st or '\t' in st or re.search(r'\s+[—\.\-]+\s+([ivxlcdm\d]+)$', st, re.I)):
             m_toc = re.match(r'^(.*?)\s+[—\.\-]+\s+([ivxlcdm\d]+)$', st.lstrip('*-\t '), re.I)
             if m_toc:
                 t_item = m_toc.group(1).replace('**', '').strip()
                 p_item = m_toc.group(2).strip()
                 p_t = doc.add_paragraph()
-                is_sub = bool(re.match(r'^\d+\.\d+', t_item))
-                is_sub3 = bool(re.match(r'^\d+\.\d+\.\d+', t_item))
-                left_ind = 800 if is_sub3 else (400 if is_sub else 0)
-                is_bold_item = t_item.startswith('BAB ') or (not is_sub and not is_sub3 and t_item.isupper())
 
-                fmt_par(p_t, align=WD_ALIGN_PARAGRAPH.LEFT, before=2, after=2, line=1.5, left=left_ind)
-                add_tab_stop(p_t, pos_twips=TEXT_WIDTH_TWIPS, val="right", leader="dot")
-                append_markdown_text(p_t, t_item, default_size=12, default_bold=is_bold_item)
-                r_pg = p_t.add_run(f"\t{p_item}")
-                fmt_run(r_pg, size=12, bold=is_bold_item)
+                if is_fig_or_table_list:
+                    # Daftar Gambar / Tabel / Lampiran: prefix bold, judul regular (istilah asing miring), nomor regular
+                    fmt_par(p_t, align=WD_ALIGN_PARAGRAPH.LEFT, before=2, after=2, line=1.5, left=0)
+                    add_tab_stop(p_t, pos_twips=TEXT_WIDTH_TWIPS, val="right", leader="dot")
+
+                    m_pfx = re.match(r'^(Gambar\s+\d+[\.\:]?|Tabel\s+\d+[\.\:]?|Lampiran\s+\d+[\.\:]?)\s*(.*)$', t_item, re.I)
+                    if m_pfx:
+                        pfx_txt = m_pfx.group(1).rstrip('.') + '.'
+                        cap_txt = m_pfx.group(2).strip()
+                        r_pfx = p_t.add_run(f"{pfx_txt} ")
+                        fmt_run(r_pfx, size=12, bold=True)
+                        append_markdown_text(p_t, cap_txt, default_size=12, default_bold=False)
+                    else:
+                        append_markdown_text(p_t, t_item, default_size=12, default_bold=False)
+
+                    r_pg = p_t.add_run(f"\t{p_item}")
+                    fmt_run(r_pg, size=12, bold=False)
+                else:
+                    # Daftar Isi: regular font, indentasi sub-level, nomor regular
+                    is_sub = bool(re.match(r'^\d+\.\d+', t_item))
+                    is_sub3 = bool(re.match(r'^\d+\.\d+\.\d+', t_item))
+                    left_ind = 800 if is_sub3 else (400 if is_sub else 0)
+
+                    fmt_par(p_t, align=WD_ALIGN_PARAGRAPH.LEFT, before=2, after=2, line=1.5, left=left_ind)
+                    add_tab_stop(p_t, pos_twips=TEXT_WIDTH_TWIPS, val="right", leader="dot")
+                    append_markdown_text(p_t, t_item, default_size=12, default_bold=False)
+                    r_pg = p_t.add_run(f"\t{p_item}")
+                    fmt_run(r_pg, size=12, bold=False)
+
                 i += 1
                 continue
 
