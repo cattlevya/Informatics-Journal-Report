@@ -223,7 +223,38 @@ def make_cc_badge(path):
 
 # ----------------------------------------------------------------------------- inline markup
 URL_RE = re.compile(r"https?://[^\s<>\"]+")
-TOKEN_RE = re.compile(r"(\*\*.+?\*\*|\*.+?\*|\^.+?\^|~.+?~|\[@[^\]]+\]|\{(?:fig|tab|eq):[^}]+\}|https?://[^\s<>\"]+)")
+TOKEN_RE = re.compile(r"(\$\$.+?\$\$|\$[^\$\n]+?\$|\*\*.+?\*\*|\*.+?\*|\^.+?\^|~.+?~|\[@[^\]]+\]|\{(?:fig|tab|eq):[^}]+\}|https?://[^\s<>\"]+)")
+
+def clean_latex(latex: str) -> str:
+    """Membersihkan dan menormalisasi string LaTeX sebelum dikonversi ke OMML."""
+    if not latex:
+        return ""
+    s = latex.strip()
+
+    # Hapus delimiter luar: $$...$$, $...$, \[...\], \(...\)
+    if s.startswith("$$") and s.endswith("$$") and len(s) >= 4:
+        s = s[2:-2].strip()
+    elif s.startswith("$") and s.endswith("$") and len(s) >= 2:
+        s = s[1:-1].strip()
+    elif s.startswith("\\[") and s.endswith("\\]") and len(s) >= 4:
+        s = s[2:-2].strip()
+    elif s.startswith("\\(") and s.endswith("\\)") and len(s) >= 4:
+        s = s[2:-2].strip()
+
+    # Hapus environment pembungkus luar jika ada
+    s = re.sub(r'^\s*\\begin\{(?:equation|equation\*|displaymath)\}\s*', '', s)
+    s = re.sub(r'\s*\\end\{(?:equation|equation\*|displaymath)\}\s*$', '', s)
+
+    # Hapus \label{...}
+    s = re.sub(r'\\label\{[^}]*\}', '', s)
+
+    # Hapus \tag{...} jika ada di dalam rumus
+    s = re.sub(r'\\tag\*?\{[^}]*\}', '', s)
+
+    # Normalisasi \bm{...} ke \mathbf{...}
+    s = re.sub(r'\\bm\{', r'\\mathbf{', s)
+
+    return s.strip()
 
 class Ctx:
     """numbering of citations / figures / tables / equations (filled in the pre-pass)"""
@@ -255,6 +286,15 @@ def add_inline(p, text, ctx, size, bold=None, italic=None, sup=False, sub=False)
             continue
         def lit(s):
             return s.replace("\x00", "*")
+
+        # Deteksi rumus matematika inline ($...$ atau $$...$$)
+        if (tok.startswith("$$") and tok.endswith("$$") and len(tok) >= 4) or \
+           (tok.startswith("$") and tok.endswith("$") and len(tok) >= 2 and not tok.startswith("$$")):
+            eq_content = tok.strip("$").strip()
+            if eq_content:
+                p._p.append(latex_to_omml(eq_content))
+                continue
+
         if tok.startswith("**") and tok.endswith("**") and len(tok) > 4:
             add_inline(p, tok[2:-2].replace("\x00", "\\*"), ctx, size, True, italic, sup, sub)
         elif tok.startswith("*") and tok.endswith("*") and len(tok) > 2:
@@ -285,23 +325,34 @@ def add_inline(p, text, ctx, size, bold=None, italic=None, sup=False, sub=False)
 def plain(text):
     t = re.sub(r"\[@[^\]]+\]", "", text)
     t = re.sub(r"\{(fig|tab|eq):[^}]+\}", "X", t)
+    t = re.sub(r"\$[^\$\n]+?\$", "formula", t)
     return re.sub(r"[*^~]", "", t)
 
 # ----------------------------------------------------------------------------- equations
 def latex_to_omml(latex):
     """editable Word equation via latex2mathml + MML2OMML.XSL, or pandoc, with fallback."""
+    clean = clean_latex(latex)
+    if not clean:
+        om = etree.Element("{%s}oMath" % M_NS, nsmap={"m": M_NS})
+        return om
+
     # 1. Try latex2mathml + Microsoft Office MML2OMML.XSL stylesheet
     try:
         from latex2mathml.converter import convert as latex2mathml
         xslt_paths = [
             r"C:\Program Files\Microsoft Office\root\Office16\MML2OMML.XSL",
-            r"C:\Program Files (x86)\Microsoft Office\root\Office16\MML2OMML.XSL"
+            r"C:\Program Files (x86)\Microsoft Office\root\Office16\MML2OMML.XSL",
+            r"C:\Program Files\Microsoft Office\Office16\MML2OMML.XSL",
+            r"C:\Program Files (x86)\Microsoft Office\Office16\MML2OMML.XSL",
+            r"C:\Program Files\Microsoft Office\root\Office15\MML2OMML.XSL",
+            r"C:\Program Files (x86)\Microsoft Office\root\Office15\MML2OMML.XSL",
         ]
         xslt_file = next((p for p in xslt_paths if os.path.exists(p)), None)
         if xslt_file:
-            mml = latex2mathml(latex)
+            mml = latex2mathml(clean)
+            mml_clean = re.sub(r'&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)', '&amp;', mml)
             xslt = etree.XSLT(etree.parse(xslt_file))
-            doc = etree.fromstring(mml)
+            doc = etree.fromstring(mml_clean)
             res = xslt(doc).getroot()
             if res.tag == "{%s}oMath" % M_NS:
                 return copy.deepcopy(res)
@@ -315,8 +366,8 @@ def latex_to_omml(latex):
     try:
         with tempfile.TemporaryDirectory() as td:
             src = os.path.join(td, "e.md"); out = os.path.join(td, "e.docx")
-            open(src, "w", encoding="utf8").write("$" + latex + "$\n")
-            subprocess.run(["pandoc", src, "-f", "markdown", "-o", out], check=True, capture_output=True, timeout=60)
+            open(src, "w", encoding="utf8").write("$" + clean + "$\n")
+            subprocess.run(["pandoc", src, "-f", "markdown", "-o", out], check=True, capture_output=True, timeout=15)
             import zipfile
             xml = zipfile.ZipFile(out).read("word/document.xml")
             root = etree.fromstring(xml)
@@ -328,7 +379,7 @@ def latex_to_omml(latex):
 
     # 3. Fallback to plain-text OMML run
     om = etree.Element("{%s}oMath" % M_NS, nsmap={"m": M_NS})
-    r = etree.SubElement(om, "{%s}r" % M_NS); t = etree.SubElement(r, "{%s}t" % M_NS); t.text = latex
+    r = etree.SubElement(om, "{%s}r" % M_NS); t = etree.SubElement(r, "{%s}t" % M_NS); t.text = clean
     return om
 
 # ----------------------------------------------------------------------------- numbering (1. / 1.1. / 1.1.1.)

@@ -181,9 +181,44 @@ def strip_markdown(text: str) -> str:
 # -----------------------------------------------------------------------------
 # PARSING TEKS DENGAN MARKDOWN INLINE (*italic*, **bold**, `code`)
 # -----------------------------------------------------------------------------
+def clean_latex(latex: str) -> str:
+    """Membersihkan dan menormalisasi string LaTeX sebelum dikonversi ke OMML."""
+    if not latex:
+        return ""
+    s = latex.strip()
+
+    # Hapus delimiter luar: $$...$$, $...$, \[...\], \(...\)
+    if s.startswith("$$") and s.endswith("$$") and len(s) >= 4:
+        s = s[2:-2].strip()
+    elif s.startswith("$") and s.endswith("$") and len(s) >= 2:
+        s = s[1:-1].strip()
+    elif s.startswith("\\[") and s.endswith("\\]") and len(s) >= 4:
+        s = s[2:-2].strip()
+    elif s.startswith("\\(") and s.endswith("\\)") and len(s) >= 4:
+        s = s[2:-2].strip()
+
+    # Hapus environment pembungkus luar jika ada
+    s = re.sub(r'^\s*\\begin\{(?:equation|equation\*|displaymath)\}\s*', '', s)
+    s = re.sub(r'\s*\\end\{(?:equation|equation\*|displaymath)\}\s*$', '', s)
+
+    # Hapus \label{...}
+    s = re.sub(r'\\label\{[^}]*\}', '', s)
+
+    # Hapus \tag{...} jika ada di dalam rumus
+    s = re.sub(r'\\tag\*?\{[^}]*\}', '', s)
+
+    # Normalisasi \bm{...} ke \mathbf{...}
+    s = re.sub(r'\\bm\{', r'\\mathbf{', s)
+
+    return s.strip()
+
+# -----------------------------------------------------------------------------
+# PARSING TEKS DENGAN MARKDOWN INLINE (*italic*, **bold**, `code`, $math$)
+# -----------------------------------------------------------------------------
 def append_markdown_text(p, text: str, default_size=12, default_bold=False, default_italic=False, default_color="000000"):
     """
     Memecah teks ber-markdown:
+    - $rumus inline$ atau $$rumus$$
     - **teks tebal**
     - *teks miring* (wajib untuk istilah asing)
     - ***teks tebal dan miring***
@@ -192,12 +227,22 @@ def append_markdown_text(p, text: str, default_size=12, default_bold=False, defa
     if not text:
         return
 
-    pattern = re.compile(r'(\*\*\*.*?\*\*\*|\*\*.*?\*\*|\*.*?\*|`.*?`)')
+    pattern = re.compile(r'(\$\$.+?\$\$|\$[^\$\n]+?\$|\*\*\*.*?\*\*\*|\*\*.*?\*\*|\*.*?\*|`.*?`)')
     parts = pattern.split(text)
 
     for part in parts:
         if not part:
             continue
+
+        # Deteksi rumus matematika inline ($...$ atau $$...$$)
+        if (part.startswith('$$') and part.endswith('$$') and len(part) >= 4) or \
+           (part.startswith('$') and part.endswith('$') and len(part) >= 2 and not part.startswith('$$')):
+            eq_content = part.strip('$').strip()
+            if eq_content:
+                omml = latex_to_omml(eq_content)
+                p._p.append(omml)
+                continue
+
         bold = default_bold
         italic = default_italic
         clean_text = part
@@ -216,6 +261,11 @@ def append_markdown_text(p, text: str, default_size=12, default_bold=False, defa
         elif part.startswith('`') and part.endswith('`') and len(part) >= 2:
             font_name = "Consolas"
             clean_text = part[1:-1]
+
+        # Sanitasi karakter kontrol non-XML
+        clean_text = "".join(ch for ch in clean_text if ch in ('\t', '\n', '\r') or ord(ch) >= 32)
+        if not clean_text:
+            continue
 
         r = p.add_run(clean_text)
         rpr = r._r.get_or_add_rPr()
@@ -245,18 +295,30 @@ def render_mermaid_to_png(mermaid_code: str, output_path: str) -> bool:
 # PERSAMAAN MATEMATIKA NATIVE OMML
 # -----------------------------------------------------------------------------
 def latex_to_omml(latex: str):
-    """Konversi rumus LaTeX ke Microsoft Office Math (OMML) editable."""
+    """Konversi rumus LaTeX ke Microsoft Office Math (OMML) editable berstandar native Word."""
+    clean = clean_latex(latex)
+    if not clean:
+        om = etree.Element("{%s}oMath" % M_NS, nsmap={"m": M_NS})
+        return om
+
+    # 1. Konversi via latex2mathml + Microsoft Office MML2OMML.XSL
     try:
         from latex2mathml.converter import convert as latex2mathml_convert
         xslt_paths = [
             r"C:\Program Files\Microsoft Office\root\Office16\MML2OMML.XSL",
-            r"C:\Program Files (x86)\Microsoft Office\root\Office16\MML2OMML.XSL"
+            r"C:\Program Files (x86)\Microsoft Office\root\Office16\MML2OMML.XSL",
+            r"C:\Program Files\Microsoft Office\Office16\MML2OMML.XSL",
+            r"C:\Program Files (x86)\Microsoft Office\Office16\MML2OMML.XSL",
+            r"C:\Program Files\Microsoft Office\root\Office15\MML2OMML.XSL",
+            r"C:\Program Files (x86)\Microsoft Office\root\Office15\MML2OMML.XSL",
         ]
         xslt_file = next((p for p in xslt_paths if os.path.exists(p)), None)
         if xslt_file:
-            mml = latex2mathml_convert(latex)
+            mml = latex2mathml_convert(clean)
+            # Perbaiki entitas XML tidak valid dari latex2mathml (seperti & unescaped pada array/aligned)
+            mml_clean = re.sub(r'&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)', '&amp;', mml)
             xslt = etree.XSLT(etree.parse(xslt_file))
-            doc = etree.fromstring(mml)
+            doc = etree.fromstring(mml_clean)
             res = xslt(doc).getroot()
             if res.tag == "{%s}oMath" % M_NS:
                 return copy.deepcopy(res)
@@ -266,13 +328,14 @@ def latex_to_omml(latex: str):
     except Exception:
         pass
 
+    # 2. Coba pandoc jika terpasang
     try:
         with tempfile.TemporaryDirectory() as td:
             src = os.path.join(td, "eq.md")
             out = os.path.join(td, "eq.docx")
             with open(src, "w", encoding="utf-8") as f:
-                f.write(f"${latex}$\n")
-            subprocess.run(["pandoc", src, "-f", "markdown", "-o", out], check=True, capture_output=True, timeout=30)
+                f.write(f"${clean}$\n")
+            subprocess.run(["pandoc", src, "-f", "markdown", "-o", out], check=True, capture_output=True, timeout=15)
             import zipfile
             xml = zipfile.ZipFile(out).read("word/document.xml")
             root = etree.fromstring(xml)
@@ -282,13 +345,14 @@ def latex_to_omml(latex: str):
     except Exception:
         pass
 
+    # 3. Fallback: OMML teks bersih
     om = etree.Element("{%s}oMath" % M_NS, nsmap={"m": M_NS})
     r = etree.SubElement(om, "{%s}r" % M_NS)
     t = etree.SubElement(r, "{%s}t" % M_NS)
-    t.text = latex
+    t.text = clean
     return om
 
-def add_equation_paragraph(doc, latex: str, eq_num: Optional[int] = None):
+def add_equation_paragraph(doc, latex: str, eq_num: Optional[Any] = None):
     """Menambahkan paragraf persamaan matematika dengan nomor di kanan."""
     p = doc.add_paragraph()
     fmt_par(p, align=WD_ALIGN_PARAGRAPH.CENTER, before=6, after=6, line=1.0)
@@ -302,7 +366,8 @@ def add_equation_paragraph(doc, latex: str, eq_num: Optional[int] = None):
     if eq_num is not None:
         r_tab = p.add_run("\t")
         fmt_run(r_tab, size=12)
-        r_num = p.add_run(f"({eq_num})")
+        num_str = str(eq_num).strip("()")
+        r_num = p.add_run(f"({num_str})")
         fmt_run(r_num, size=12)
 
 # -----------------------------------------------------------------------------
@@ -1442,6 +1507,7 @@ def build_report_from_markdown(md_path: str, output_path: str, logo_path: Option
 
     i = 0
     in_code_block = False
+    code_tag = ""
     code_buffer = []
     table_buffer = []
     in_daftar_isi = False
@@ -1481,37 +1547,43 @@ def build_report_from_markdown(md_path: str, output_path: str, logo_path: Option
             i += 1
             continue
 
-        # Handle Blok Kode / Mermaid
+        # Handle Blok Kode / Mermaid / Persamaan Matematika
         if st.startswith('```'):
             flush_table()
             if in_code_block:
                 in_code_block = False
                 code_text = "\n".join(code_buffer)
-                is_mermaid = any(k in code_text for k in ['graph TD', 'graph LR', 'classDiagram', 'erDiagram', 'sequenceDiagram', 'flowchart TD', 'flowchart LR'])
-
-                if is_mermaid:
-                    # Ambil caption baris berikutnya jika ada
-                    caption_text = None
-                    if i + 1 < len(lines):
-                        nxt = lines[i + 1].strip()
-                        if nxt.startswith('Gambar ') or nxt.startswith('*Gambar '):
-                            caption_text = nxt.strip('*_')
-                            i += 1
-                    safe_name = f"diag_{abs(hash(code_text)) % 100000}"
-                    img_path = os.path.join(diagrams_dir, f"{safe_name}.png")
-                    render_mermaid_to_png(code_text, img_path)
-                    if os.path.exists(img_path):
-                        add_academic_figure(doc, img_path, caption=caption_text or "Diagram Arsitektur Sistem")
+                if code_tag in ('math', 'latex', 'equation'):
+                    # Blok persamaan matematika native OMML
+                    add_equation_paragraph(doc, code_text)
                 else:
-                    # Kode monospaced
-                    p_code = doc.add_paragraph()
-                    fmt_par(p_code, align=WD_ALIGN_PARAGRAPH.LEFT, before=4, after=4, line=1.0, left=567)
-                    r_c = p_code.add_run(code_text)
-                    r_c.font.name = "Consolas"
-                    r_c.font.size = Pt(9.5)
+                    is_mermaid = any(k in code_text for k in ['graph TD', 'graph LR', 'classDiagram', 'erDiagram', 'sequenceDiagram', 'flowchart TD', 'flowchart LR'])
+
+                    if is_mermaid:
+                        # Ambil caption baris berikutnya jika ada
+                        caption_text = None
+                        if i + 1 < len(lines):
+                            nxt = lines[i + 1].strip()
+                            if nxt.startswith('Gambar ') or nxt.startswith('*Gambar '):
+                                caption_text = nxt.strip('*_')
+                                i += 1
+                        safe_name = f"diag_{abs(hash(code_text)) % 100000}"
+                        img_path = os.path.join(diagrams_dir, f"{safe_name}.png")
+                        render_mermaid_to_png(code_text, img_path)
+                        if os.path.exists(img_path):
+                            add_academic_figure(doc, img_path, caption=caption_text or "Diagram Arsitektur Sistem")
+                    else:
+                        # Kode monospaced
+                        p_code = doc.add_paragraph()
+                        fmt_par(p_code, align=WD_ALIGN_PARAGRAPH.LEFT, before=4, after=4, line=1.0, left=567)
+                        r_c = p_code.add_run(code_text)
+                        r_c.font.name = "Consolas"
+                        r_c.font.size = Pt(9.5)
                 code_buffer = []
+                code_tag = ""
             else:
                 in_code_block = True
+                code_tag = st[3:].strip().lower()
                 code_buffer = []
             i += 1
             continue
@@ -1531,6 +1603,69 @@ def build_report_from_markdown(md_path: str, output_path: str, logo_path: Option
 
         if not st:
             i += 1
+            continue
+
+        # Handle Rumus Blok Satu Baris ($$ ... $$)
+        if st.startswith('$$') and st.endswith('$$') and len(st) >= 4:
+            flush_table()
+            eq_content = st[2:-2].strip()
+            add_equation_paragraph(doc, eq_content)
+            i += 1
+            continue
+
+        # Handle Rumus Blok Satu Baris dengan Nomor ($$ ... $$ (1) atau $$ ... $$ (3.1))
+        m_eq_num = re.match(r'^\$\$(.*?)\$\$\s*(?:\(([\d\.]+)\)|\(([\d]+)\))?$', st)
+        if m_eq_num and m_eq_num.group(1).strip() and (m_eq_num.group(2) or m_eq_num.group(3)):
+            flush_table()
+            eq_content = m_eq_num.group(1).strip()
+            eq_num = m_eq_num.group(2) or m_eq_num.group(3)
+            add_equation_paragraph(doc, eq_content, eq_num)
+            i += 1
+            continue
+
+        # Handle Awal Blok Rumus Multi-baris ($$)
+        if st == '$$' or (st.startswith('$$') and not st.endswith('$$')):
+            flush_table()
+            eq_lines = [st[2:].strip()] if len(st) > 2 else []
+            i += 1
+            eq_num = None
+            while i < len(lines):
+                cur = lines[i].strip()
+                if '$$' in cur:
+                    m_close = re.match(r'^(.*?)\$\$\s*(?:\(([\d\.]+)\)|\(([\d]+)\))?$', cur)
+                    if m_close:
+                        if m_close.group(1).strip():
+                            eq_lines.append(m_close.group(1).strip())
+                        if m_close.group(2) or m_close.group(3):
+                            eq_num = m_close.group(2) or m_close.group(3)
+                    i += 1
+                    break
+                else:
+                    eq_lines.append(cur)
+                    i += 1
+            eq_full = " ".join(eq_lines).strip()
+            if eq_full:
+                add_equation_paragraph(doc, eq_full, eq_num)
+            continue
+
+        # Handle Blok LaTeX Standar (\begin{equation} atau \begin{align})
+        if st.startswith(r'\begin{equation') or st.startswith(r'\begin{align'):
+            flush_table()
+            eq_lines = [st]
+            i += 1
+            eq_num = None
+            while i < len(lines):
+                cur = lines[i].strip()
+                eq_lines.append(cur)
+                if r'\end{equation' in cur or r'\end{align' in cur:
+                    m_num = re.search(r'\(([\d\.]+)\)$', cur)
+                    if m_num:
+                        eq_num = m_num.group(1)
+                    i += 1
+                    break
+                i += 1
+            eq_full = "\n".join(eq_lines).strip()
+            add_equation_paragraph(doc, eq_full, eq_num)
             continue
 
         # Handle Transisi Bab (BAB I s.d. BAB V)
