@@ -2,18 +2,9 @@
 """build.py - Unified Document Builder for Informatics Unsoed.
 
 Membangun naskah ilmiah dan laporan akademik resmi berstandar Jurusan Informatika,
-Fakultas Teknik, Universitas Jenderal Soedirman.
-
-Mendukung 2 format terpadu:
-1. ACADEMIC: Format Laporan Akademik Resmi Unsoed (Buku Pedoman Informatika)
-   - Margin 4-4-3-3, Cover Piramida Terbalik 12 pt Bold, Logo Unsoed 5.5 cm
-   - Penomoran Romawi & Arab di header kanan atas bebas duplikasi footer
-   - Tabel 3 garis formal akademik, Native OMML Equations, APA Style Citations
-   - Mendukung format JSON (.json) dan Markdown (.md)
-
-2. JUTIF: Format Naskah Jurnal Ilmiah (JUTIF Unsoed, SINTA Terakreditasi)
-   - Layout 2 kolom, running title header, lisensi CC-BY, metadata submit
-   - Tabel 3 garis formal IEEE, Native OMML Equations, IEEE Style Citations [1], [2]
+Fakultas Teknik, Universitas Jenderal Soedirman dengan dukungan native Word Styles,
+TOC/Daftar Gambar/Tabel/Lampiran ter-link otomatis, penomoran halaman tengah bawah
+(tersembunyi pada halaman awal tiap bab), auto-update Word COM, serta QA validator.
 
 Cara Penggunaan:
   python build.py <input_file> [output.docx] [--format academic|jutif]
@@ -27,13 +18,23 @@ import json
 import argparse
 from typing import Optional
 
-# Ensure project root is in sys.path
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 from generators.academic_builder import build_report_from_json, build_report_from_markdown
 from generators.jutif_builder import build as build_jutif
+from generators.word_postprocess import update_fields_in_docx
+from generators.docx_qa import verify_docx, print_qa_report
+
+
+def _find_default_logo() -> str:
+    candidates = [
+        os.path.join(PROJECT_ROOT, "assets", "unsoed_logo.png"),
+        os.path.join(PROJECT_ROOT, "..", "assets", "unsoed_logo.png"),
+        os.path.join("assets", "unsoed_logo.png"),
+    ]
+    return next((c for c in candidates if os.path.exists(c)), candidates[0])
 
 
 def detect_format(input_path: str, explicit_format: Optional[str] = None) -> str:
@@ -44,22 +45,18 @@ def detect_format(input_path: str, explicit_format: Optional[str] = None) -> str
             return "academic"
         elif fmt in ("jutif", "journal", "jurnal", "paper"):
             return "jutif"
-        else:
-            raise ValueError(f"Format tidak dikenali: '{explicit_format}'. Pilih 'academic' atau 'jutif'.")
+        raise ValueError(f"Format tidak dikenali: '{explicit_format}'. Pilih 'academic' atau 'jutif'.")
 
-    # Deteksi berdasarkan ekstensi
     _, ext = os.path.splitext(input_path)
     if ext.lower() == ".md":
         return "academic"
 
-    # Deteksi berdasarkan isi JSON
     try:
         with open(input_path, "r", encoding="utf-8") as f:
             data = json.load(f)
     except Exception as e:
         raise ValueError(f"Gagal membaca file JSON input '{input_path}': {e}")
 
-    # Indikator format
     if "format" in data:
         fmt_val = str(data["format"]).lower()
         if "jutif" in fmt_val or "journal" in fmt_val:
@@ -67,15 +64,12 @@ def detect_format(input_path: str, explicit_format: Optional[str] = None) -> str
         if "academic" in fmt_val or "laporan" in fmt_val:
             return "academic"
 
-    # Ciri khas JUTIF: journal, article_type, affiliations, dates, body, running_title, etc.
     if any(k in data for k in ("journal", "article_type", "affiliations", "dates", "running_title", "title_id", "abstract_id", "abstract_en", "keywords_id")) or (isinstance(data.get("body"), list) and "authors" in data):
         return "jutif"
 
-    # Ciri khas Academic Report: cover, chapters, cover_style, prelims
     if any(k in data for k in ("cover", "chapters", "cover_style", "prelims", "modular_mode")):
         return "academic"
 
-    # Default fallback
     return "academic"
 
 
@@ -86,6 +80,9 @@ def main():
     parser.add_argument("args", nargs="*", help="[format] input_file [output_file]")
     parser.add_argument("--format", "-f", choices=["academic", "jutif"], help="Paksa format dokumen")
     parser.add_argument("--logo", help="Path khusus file logo Unsoed (default: assets/unsoed_logo.png)")
+    parser.add_argument("--no-update-fields", action="store_true", help="Lewati pembaruan otomatis TOC/Field via Word COM")
+    parser.add_argument("--no-qa", action="store_true", help="Lewati validasi kualitas OOXML setelah build")
+    parser.add_argument("--export-pdf", help="Ekspor hasil akhir ke berkas PDF via Word COM")
 
     parsed = parser.parse_args()
     raw_args = parsed.args
@@ -97,7 +94,6 @@ def main():
         print("  python build.py jutif examples/jutif_paper.example.json Naskah_JUTIF.docx")
         sys.exit(1)
 
-    # Parsing positional args
     format_arg = parsed.format
     input_file = None
     output_file = None
@@ -138,7 +134,7 @@ def main():
 
     try:
         if detected_format == "academic":
-            logo_path = parsed.logo or os.path.join(PROJECT_ROOT, "assets", "unsoed_logo.png")
+            logo_path = parsed.logo or _find_default_logo()
             _, ext = os.path.splitext(input_file)
             if ext.lower() == ".md":
                 print("[INFO] Membangun Laporan Akademik dari Markdown...")
@@ -147,15 +143,44 @@ def main():
                 print("[INFO] Membangun Laporan Akademik dari JSON...")
                 with open(input_file, "r", encoding="utf-8") as f:
                     data = json.load(f)
-                build_report_from_json(data, output_file, logo_path=logo_path)
+                build_report_from_json(
+                    data,
+                    output_file,
+                    logo_path=logo_path,
+                    base_dir=os.path.dirname(os.path.abspath(input_file)),
+                )
         else:
             print("[INFO] Membangun Naskah Jurnal JUTIF dari JSON...")
-            build_jutif(input_file, output_file)
+            build_jutif(input_file, output_file, workdir=os.path.dirname(os.path.abspath(input_file)))
+
+        com_updated = False
+        if not parsed.no_update_fields:
+            print("[INFO] Memperbarui TOC, Daftar Gambar/Tabel, dan Field via Word COM...")
+            upd_res = update_fields_in_docx(output_file, export_pdf_path=parsed.export_pdf)
+            com_updated = bool(upd_res.get("updated"))
+            if com_updated:
+                print(
+                    f"[INFO] Word COM selesai: {upd_res.get('total_pages')} halaman | "
+                    f"TOC={upd_res.get('toc_count')} | TOF={upd_res.get('tof_count')}"
+                )
+                if upd_res.get("pdf_path"):
+                    print(f"[INFO] PDF diekspor ke -> {upd_res['pdf_path']}")
+            elif upd_res.get("warning"):
+                print(f"[WARNING] {upd_res['warning']}")
+
+        if not parsed.no_qa:
+            qa_res = verify_docx(output_file, mode=detected_format, com_updated=com_updated)
+            print_qa_report(qa_res)
+            if not qa_res.get("passed"):
+                print("[ERROR] QA Verification gagal. Periksa rincian di atas.")
+                sys.exit(2)
 
         print("\n" + "=" * 65)
         print(f" SUCCESS: Dokumen berhasil dibuat -> {output_file}")
         print("=" * 65)
 
+    except SystemExit:
+        raise
     except Exception as e:
         print(f"\n[ERROR] Gagal memproses dokumen: {e}")
         import traceback

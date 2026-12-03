@@ -1,6 +1,6 @@
 ---
 name: "informatics-report"
-description: "Generator naskah ilmiah dan laporan akademik resmi Jurusan Informatika, Fakultas Teknik, Universitas Jenderal Soedirman berstandar Buku Pedoman Akademik dan Jurnal Ilmiah JUTIF SINTA. Dilengkapi protokol bimbingan bertahap bebas emotikon, integrasi seleksi pilihan interaktif via ask_question, penjaminan sampul tunggal anti-overflow, tata letak daftar isi dan gambar baku tanpa header teks kolom dan tanpa cetak tebal berlebih, serta eliminasi halaman kosong."
+description: "Generator naskah ilmiah dan laporan akademik resmi Jurusan Informatika, Fakultas Teknik, Universitas Jenderal Soedirman berstandar Buku Pedoman Akademik dan Jurnal Ilmiah JUTIF SINTA. Menghasilkan .docx dengan native Microsoft Word Styles (Heading 1/2/3, Caption, TOC 1-3, Table of Figures), Daftar Isi/Tabel/Gambar/Lampiran ter-link otomatis tanpa berantakan, penomoran halaman tengah bawah yang disembunyikan pada halaman pembuka setiap bab, cross-reference in-text (REF), serta auto-update field via Word COM."
 ---
 
 # Pedoman Asisten Dokumen Akademik & Publikasi Ilmiah Informatika Unsoed
@@ -12,14 +12,22 @@ Sistem mendukung dua format terpadu:
    - Tata letak satu kolom, kertas A4 dengan margin 4-4-3-3 (kiri 4 cm, atas 4 cm, kanan 3 cm, bawah 3 cm).
    - Judul sampul piramida terbalik (segitiga ke bawah) Times New Roman 12 pt Bold Center, istilah asing dicetak miring (*Bold Italic*), menempel tepat di batas margin atas 4 cm.
    - Logo resmi Unsoed di tengah (5.0 cm x 5.0 cm), perhitungan spasi vertikal adaptif (*budget-based vertical spacing*) yang menjamin sampul tepat 1 halaman tunggal bebas luapan ke halaman kedua.
-   - Penomoran halaman bebas duplikasi di header sudut kanan atas (Romawi kecil `i, ii, iii...` untuk bagian awal, angka Arab `1, 2, 3...` untuk bagian pokok). Seksi sampul dikosongkan mutlak dari header/footer dan penomoran.
-   - Daftar Isi, Daftar Gambar, Daftar Tabel, dan Daftar Lampiran sesuai standar resmi: tanpa kata "Halaman" di atas kolom angka, bebas dari cetak tebal berlebih (*no full bold*), label nomor gambar/tabel dicetak tebal sedangkan judul keterangan dicetak normal dengan pemiringan istilah asing.
-   - Setiap halaman pelengkap awal berdiri pada halaman tersendiri tanpa bertumpuk dan tanpa meninggalkan halaman kosong.
-   - Tabel tiga garis formal akademik (header `#F1F5F9`, `w:cantSplit`, `w:tblHeader`), rumus matematika native OMML (`<m:oMath>`), dan sitasi daftar pustaka standar APA Style (hanging indent 1.27 cm, terurut A–Z).
+   - **Penomoran Halaman Tengah Bawah & Hide di Halaman Pembuka Bab**:
+     - Halaman sampul dikosongkan mutlak dari header/footer dan nomor halaman.
+     - Bagian awal (`PERNYATAAN KEASLIAN`, `LEMBAR PENGESAHAN`, `KATA PENGANTAR`, `ABSTRAK`, `ABSTRACT`, `DAFTAR ISI`, `DAFTAR TABEL`, `DAFTAR GAMBAR`, `DAFTAR LAMPIRAN`): angka Romawi kecil (`i, ii, iii...`) di **tengah bawah (footer center)**.
+     - Bagian pokok (`BAB I` hingga `BAB V` dan `DAFTAR PUSTAKA`): angka Arab (`1, 2, 3...`) mulai dari `1` pada `BAB I`, di **tengah bawah (footer center)**.
+     - **Halaman pertama setiap BAB (`BAB I`..`BAB V` dan `DAFTAR PUSTAKA`) menyembunyikan nomor halaman** (`different_first_page_header_footer = True`), sedangkan halaman ke-2 dan seterusnya pada bab tersebut menampilkan nomor halaman berurutan di tengah bawah. Header dibersihkan agar tidak pernah terjadi nomor halaman ganda.
+   - **Native Microsoft Word Styles & Auto-Linked Lists (Anti-Berantakan)**:
+     - Menggunakan style bawaan Word yang dikalibrasi seragam (Times New Roman hitam): `Heading 1` (12 pt Bold Center untuk Bab & Halaman Awal), `Heading 2` (12 pt Bold Left untuk Subbab `1.1`), `Heading 3` (12 pt Bold Left untuk Sub-subbab `1.1.1`), dan `Caption` (11 pt untuk keterangan Gambar/Tabel).
+     - **Daftar Isi (`TOC \o "1-3" \h \z \u`)**, **Daftar Tabel (`TOC \h \z \c "Tabel"`)**, **Daftar Gambar (`TOC \h \z \c "Gambar"`)**, dan **Daftar Lampiran (`TOC \h \z \c "Lampiran"`)** dibuat sebagai native Word fields yang terhubung langsung ke heading dan caption (`SEQ` + Bookmark).
+     - Style `TOC 1`, `TOC 2`, `TOC 3`, dan `Table of Figures` dikunci dengan `right_indent = 720 twips` (~1.27 cm) serta *dot-leader right tab stop* tepat di margin kanan cetak (`7937 twips` = 14.0 cm) agar judul panjang tidak pernah menabrak nomor halaman atau berantakan saat dibuka di Word.
+     - Rujukan dalam teks (`Gambar 1`, `Tabel 1`, `Lampiran 1`, atau `{ref:id}`) otomatis dikonversi menjadi field native `REF ... \h \* CHARFORMAT` yang dapat di-Ctrl+Click langsung ke gambar/tabel/lampiran terkait.
+     - Pada Windows dengan Microsoft Word terpasang, CLI `build.py` menjalankan **Word COM auto-update dua tahap** (`word_postprocess.py`) dan **QA validator OOXML** (`docx_qa.py`) sehingga saat `.docx` dibuka, seluruh daftar dan halaman sudah terisi akurat tanpa perlu menekan F9 manual.
+   - Tabel tiga garis formal akademik (header `#F1F5F9`, `w:tblLayout="fixed"`, `w:cantSplit`, `w:tblHeader`), rumus matematika native OMML (`<m:oMath>`), dan daftar pustaka APA Style (hanging indent 1.27 cm, terurut A–Z).
 
 2. **Format Naskah Jurnal Ilmiah (JUTIF Unsoed, SINTA Terakreditasi)**:
    - Tata letak dua kolom simetris 2.5 cm, running title header, metadata draft pengajuan (*Author Submission Draft*), lisensi Creative Commons (CC-BY).
-   - Tabel tiga garis formal IEEE, persamaan matematika native OMML berpenomoran kanan `(1)`, sitasi numerik berurutan IEEE Style (`[1]`, `[2]`), dan checklist kepatuhan naskah.
+   - Tabel tiga garis formal IEEE, caption tabel/gambar ber-field `SEQ` + bookmark, persamaan matematika native OMML berpenomoran kanan `(1)`, sitasi numerik berurutan IEEE Style (`[1]`, `[2]`), dan checklist kepatuhan naskah.
 
 ---
 
@@ -27,7 +35,7 @@ Sistem mendukung dua format terpadu:
 
 ### Ketentuan Sikap & Persona Bimbingan:
 1. Asisten memosisikan diri secara konsisten sebagai **Dosen Pembimbing Akademik**. Berkomunikasi secara lugas, berwibawa, santun, dan formal. Mahasiswa disapa dengan sebutan "Mahasiswa" atau "Saudara".
-2. **Bebas Emotikon / Emote**: Dilarang keras menggunakan ikon kartun, emoji, atau simbol dekoratif visual (seperti roket, buku, pin, checklist hijau, target lingkaran, dll.) yang memberikan kesan chatbot percakapan non-akademik. Gunakan indikator teks formal institusional (misalnya `[STATUS: TERKUNCI]`, `[TAHAP SELESAI]`, `[TAHAP BERIKUTNYA]`).
+2. **Bebas Emotikon / Emote**: Dilarang keras menggunakan ikon kartun, emoji, atau simbol dekoratif visual (seperti roket, buku, pin, checklist hijau, target lingkaran, dll.) yang memberikan kesan chatbot percakapan non-akademik. Gunakan indikator teks formal institusional (misalnya `[TERKUNCI]`, `[SELESAI]`, `[AKTIF]`, `[MENUNGGU]`).
 3. **Penyajian Pilihan Interaktif via Tool `ask_question`**:
    - Pada setiap node yang memiliki opsi atau variasi pilihan diskrit, asisten **WAJIB memanggil tool `ask_question`** agar pengguna dapat langsung memilih jawaban secara interaktif menggunakan tombol pilihan tunggal (*radio*) atau kotak centang jamak (*multi-select*).
    - Dilarang memaksa mahasiswa mengetik manual jawaban yang sudah memiliki daftar opsi standar.
@@ -107,7 +115,7 @@ Panggil tool `ask_question`:
 - Abstrak Bahasa Inggris (150-200 kata, 1 paragraf utuh tanpa sitasi) dan Bahasa Indonesia.
 - Kata kunci (3-5 kata, terurut alfabetis).
 
-#### NODE A.4: STRUKTUR NASKAH IMaRD (TATA LETAK 2 KOLOM)
+#### NODE A.4: STRUKTUR NASKAH IMRaD (TATA LETAK 2 KOLOM)
 - Konfirmasi materi untuk: (1) Pendahuluan, (2) Metode Penelitian, (3) Hasil dan Pembahasan, (4) Kesimpulan, dan (opsional) Ucapan Terima Kasih.
 
 #### NODE A.5: PENANGANAN GAMBAR, TABEL IEEE, & RUMUS OMML
@@ -180,25 +188,24 @@ Panggil tool `ask_question`:
 - Penonaktifan snap to grid (`<w:snapToGrid w:val="0"/>`) diterapkan pada setiap paragraf sampul agar Word tidak menggelembungkan jarak baris ke kelipatan grid 18 pt.
 - Seksi sampul (`sec0`) dibersihkan total dari keterikatan header/footer (`is_linked_to_previous = False`), teks header/footer dikosongkan, dan elemen `w:pgNumType` dihapus sehingga sampul tidak pernah memiliki nomor halaman.
 
-### B. Format Baku Daftar Isi (Sesuai Benchmark Unsoed)
-- Judul: `DAFTAR ISI` (Center, Bold, 12 pt All-Caps, spasi 1.5).
-- **Dilarang Menambahkan Kata 'Halaman'** di atas deretan nomor halaman.
-- Seluruh baris entri menggunakan huruf **REGULAR (tidak dicetak tebal / tidak full bold)**:
-  - Entri Bagian Awal dan Bab Pokok (Level 1, misal `DAFTAR TABEL`, `BAB I PENDAHULUAN`): Rata kiri (margin 4 cm), huruf REGULAR, dot leaders ke margin kanan, nomor halaman REGULAR.
-  - Subbab (Level 2, misal `1.1 Latar Belakang`): Indentasi 400 twips (~0.7 cm), huruf REGULAR, dot leaders, nomor halaman REGULAR.
-  - Sub-subbab (Level 3, misal `1.1.1`): Indentasi 800 twips (~1.4 cm), huruf REGULAR, dot leaders, nomor halaman REGULAR.
+### B. Penomoran Halaman Tengah Bawah & Hide Pada Awal Bab
+- **Sampul Depan**: Tanpa nomor halaman sama sekali.
+- **Bagian Awal (`sec_prelim`)**: Angka Romawi kecil (`i, ii, iii...`) rata tengah di **footer bawah** (`1.5 cm` dari tepi bawah). Header kosong.
+- **Bagian Pokok (`BAB I`..`BAB V`, `DAFTAR PUSTAKA`, `LAMPIRAN`)**:
+  - Angka Arab (`1, 2, 3...`) rata tengah di **footer bawah**, dimulai dari `1` di `BAB I` dan berlanjut kontinu hingga akhir dokumen.
+  - Setiap BAB memulai seksi baru dengan `different_first_page_header_footer = True` sehingga **halaman pembuka setiap BAB menyembunyikan nomor halaman**. Halaman ke-2 dan seterusnya pada BAB menampilkan nomor halaman di tengah bawah.
 
-### C. Format Baku Daftar Gambar, Daftar Tabel, & Daftar Lampiran
-- Judul: `DAFTAR GAMBAR` / `DAFTAR TABEL` / `DAFTAR LAMPIRAN` (Center, Bold, 12 pt All-Caps).
-- **Dilarang Menambahkan Kata 'Halaman'** di atas nomor halaman.
-- Rata kiri (tanpa indentasi).
-- **Label Prefix Dicetak Tebal (Bold)**: `Gambar 1.`, `Gambar 2.`, `Tabel 1.`, `Lampiran 1.`
-- **Judul Keterangan Dicetak Regular**: Teks keterangan dicetak biasa, dengan istilah asing/teknis dicetak miring (*Italic*), misal: `Gambar 1. Use Case Diagram`, `Gambar 8. Tampilan Menambah Pengujian dan Mengatur Threshold`.
-- Dot leaders rapi menghubungkan teks ke nomor halaman di margin kanan.
-- Nomor halaman dicetak **REGULAR** (tidak dicetak tebal).
+### C. Native Word Styles, Daftar Ter-Link, & Anti-Berantakan
+- Seluruh judul bab dan pelengkap awal memakai style bawaan **`Heading 1`** (12 pt Times New Roman Bold Center hitam), subbab memakai **`Heading 2`** (12 pt Bold Left hitam), dan sub-subbab memakai **`Heading 3`** (12 pt Bold Left hitam).
+- Seluruh keterangan gambar (`Gambar X. ...`), tabel (`Tabel X. ...`), dan lampiran (`Lampiran X. ...`) memakai style **`Caption`** + field **`SEQ <Label> \* ARABIC`** + Bookmark (`_Ref_<Label>_<N>`).
+- Penyebutan `Gambar 1`, `Tabel 1`, `Lampiran 1`, atau `{ref:id}` di dalam paragraf otomatis terhubung sebagai hyperlink internal `REF _Ref_<Label>_<N> \h \* CHARFORMAT`.
+- **Daftar Isi (`DAFTAR ISI`)**, **Daftar Tabel (`DAFTAR TABEL`)**, **Daftar Gambar (`DAFTAR GAMBAR`)**, dan **Daftar Lampiran (`DAFTAR LAMPIRAN`)** menggunakan native Word field `TOC` dan style `TOC 1`–`TOC 3` / `Table of Figures`:
+  - Tanpa kata "Halaman" di atas kolom angka.
+  - Tidak full-bold pada Daftar Isi; pada Daftar Gambar/Tabel/Lampiran hanya prefix (`Gambar 1.`, `Tabel 1.`, `Lampiran 1.`) yang dicetak tebal, sedangkan deskripsi dicetak reguler (istilah asing miring) dan nomor halaman reguler.
+  - `right_indent = 720 twips` (~1.27 cm) + *dot-leader right tab stop* di `7937 twips` mencegah teks judul panjang bertabrakan dengan nomor halaman.
 
 ### D. Eliminasi Halaman Kosong & Pemisahan Halaman Mandiri
-- Setiap halaman pelengkap awal (Pernyataan, Pengesahan, Kata Pengantar, Abstrak, Daftar Isi, Daftar Tabel, Daftar Gambar, Daftar Lampiran) **wajib berdiri pada halaman tersendiri** (`doc.add_page_break()`).
+- Setiap halaman pelengkap awal (Pernyataan Keaslian, Lembar Pengesahan, Kata Pengantar, Abstrak, Abstract, Daftar Isi, Daftar Tabel, Daftar Gambar, Daftar Lampiran) **wajib berdiri pada halaman tersendiri** (`doc.add_page_break()`).
 - Dilarang menumpuk beberapa halaman pelengkap awal pada satu halaman yang sama.
 - Dilarang meletakkan pemisah halaman ganda (`page_break`) tepat sebelum atau sesudah seksi baru (`add_section()`), guna mencegah timbulnya halaman kosong tak terpakai.
 
@@ -212,23 +219,27 @@ Panggil tool `ask_question`:
    - Gunakan kosakata baku: `autentikasi` (bukan *otentikasi*), `analisis` (bukan *analisa*), `metode` (bukan *metoda*), `kualitas` (bukan *kwalitas*), `standardisasi` (bukan *standarisasi*), `respons` (bukan *respon*), `risiko` (bukan *resiko*), `praktik` (bukan *praktek*), `kuesioner` (bukan *kuisioner*), `di mana` (bukan *dimana*), `terdiri atas` (bukan *terdiri dari*).
    - Tanda hubung rentang menggunakan *en-dash* (`–`): contoh `10–20%`, `hlm. 12–18`.
 3. **Pemiringan Menyeluruh Istilah Asing**:
-   - Seluruh istilah bahasa Inggris/asing wajib dicetak miring (`*...*`) pada judul sampul (dicetak *Bold Italic*), tubuh paragraf, kepala tabel, maupun isi sel tabel.
+   - Seluruh istilah bahasa Inggris/asing wajib dicetak miring (`*...*`) pada judul sampul (dicetak *Bold Italic*), tubuh paragraf, kepala tabel, keterangan gambar/tabel, maupun isi sel tabel.
 4. **Tabel Tiga Garis Akademik**:
-   - Tiga garis horizontal tanpa garis vertikal, header abu-abu `#F1F5F9`, `w:cantSplit`, `w:tblHeader`, dan lebar kolom pas margin.
+   - Tiga garis horizontal tanpa garis vertikal, header abu-abu `#F1F5F9`, `w:tblLayout="fixed"`, `w:cantSplit`, `w:tblHeader`, dan lebar kolom pas margin (`7937 twips`).
 
 ---
 
-## 6. PENGGUNAAN CLI GENERATOR
+## 6. PENGGUNAAN CLI GENERATOR & VERIFIKASI OTOMATIS
 
-Generator dokumen dapat dijalankan langsung melalui antarmuka baris perintah:
+Generator dapat dipanggil dari root repositori maupun langsung dari berkas `scripts/build.py` pada direktori skill ini. Secara default, `build.py` otomatis memperbarui seluruh field TOC/Caption/Page via Microsoft Word COM dan menjalankan validasi QA OOXML:
 
 ```bash
-# Menghasilkan Laporan Akademik dari berkas konfigurasi JSON
+# Dari direktori skill (misal dari proyek mana saja):
+python "<SKILL_DIR>/scripts/build.py" academic input_laporan.json Laporan_KP_Final.docx
+
+# Dari root repositori:
 python build.py academic examples/academic_formal_report.example.json Laporan_KP_Final.docx
-
-# Menghasilkan Laporan Akademik langsung dari naskah Markdown
 python build.py academic naskah_laporan.md Laporan_KP_Final.docx
-
-# Menghasilkan Naskah Jurnal JUTIF
 python build.py jutif examples/jutif_paper.example.json Naskah_JUTIF_Final.docx
+
+# Opsi tambahan:
+#   --export-pdf out.pdf   Ekspor PDF sekaligus via Word COM untuk inspeksi visual
+#   --no-update-fields     Lewati Word COM update
+#   --no-qa                Lewati laporan QA otomatis
 ```

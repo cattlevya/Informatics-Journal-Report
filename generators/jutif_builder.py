@@ -121,17 +121,27 @@ def add_hyperlink(p, url, text, size, part, color="0563C1"):
     t = OxmlElement("w:t"); t.text = text; t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve"); r.append(t)
     h.append(r); p._p.append(h)
 
-def field(p, instr, size, bold=False):
+def field(p, instr, size, bold=False, cached_text="1"):
     for typ in ("begin", None, "separate", "text", "end"):
         r = p.add_run()
         fmt_run(r, size=size, bold=bold)
         if typ == "text":
-            r.text = "1"
+            r.text = str(cached_text)
         elif typ is None:
             it = OxmlElement("w:instrText"); it.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
             it.text = " %s " % instr; r._r.append(it)
         else:
             fc = OxmlElement("w:fldChar"); fc.set(qn("w:fldCharType"), typ); r._r.append(fc)
+
+def add_seq_caption(p, label, num, caption_text, ctx, size, bm_id):
+    ns = nsdecls("w")
+    bm_name = f"_Ref_{label}_{num}"
+    p._p.append(parse_xml(f'<w:bookmarkStart {ns} w:id="{bm_id}" w:name="{bm_name}"/>'))
+    fmt_run(p.add_run(f"{label} "), size)
+    field(p, f"SEQ {label} \\* ARABIC", size, cached_text=str(num))
+    p._p.append(parse_xml(f'<w:bookmarkEnd {ns} w:id="{bm_id}"/>'))
+    fmt_run(p.add_run(". "), size)
+    add_inline(p, caption_text, ctx, size)
 
 # ----------------------------------------------------------------------------- tables
 def tc_props(cell, width=None, borders=None, fill=None, valign=None, span=None, margins=None):
@@ -424,6 +434,9 @@ def build(data, out_path, page_end=None, workdir=None):
     sec._sectPr.append(pg)
 
     settings = doc.settings.element
+    for ex in settings.findall(W("updateFields")):
+        settings.remove(ex)
+    settings.append(parse_xml(f'<w:updateFields {nsdecls("w")} w:val="true"/>'))
     for ex in settings.findall(W("compat")):
         settings.remove(ex)
     settings.append(parse_xml('<w:compat %s><w:compatSetting w:name="compatibilityMode" '
@@ -601,6 +614,10 @@ def build(data, out_path, page_end=None, workdir=None):
 
     # ---- body
     figs_dpi_issue = []
+    bm_seq_id = [10]
+    def next_bm():
+        bm_seq_id[0] += 1
+        return bm_seq_id[0]
     def body_par(text, first=567):
         p = doc.add_paragraph(style="JUTIF Body")
         if first != 567: fmt_par(p, first=first)
@@ -627,7 +644,7 @@ def build(data, out_path, page_end=None, workdir=None):
         elif t == "table":
             n = ctx.num["tab"][b["id"]]
             cap = doc.add_paragraph(style="JUTIF Caption"); fmt_par(cap, before=6, after=3, keep_next=True)
-            add_inline(cap, "%s %d. %s" % (LABELS[lang]["tab"], n, b["caption"]), ctx, 11)
+            add_seq_caption(cap, LABELS[lang]["tab"], n, b["caption"], ctx, 11, next_bm())
             header, rows = b["header"], b["rows"]; nc = len(header)
             colw = b.get("col_widths")
             if colw:
@@ -664,7 +681,7 @@ def build(data, out_path, page_end=None, workdir=None):
             p = doc.add_paragraph(style="Normal"); fmt_par(p, align=C, before=6, after=3, line=1.0, keep_next=True)
             p.add_run().add_picture(b["path"], width=Cm(wcm), height=Cm(hcm))
             cap = doc.add_paragraph(style="JUTIF Caption"); fmt_par(cap, before=0, after=12)
-            add_inline(cap, "%s %d. %s" % (LABELS[lang]["fig"], n, b["caption"]), ctx, 11)
+            add_seq_caption(cap, LABELS[lang]["fig"], n, b["caption"], ctx, 11, next_bm())
         else:
             raise SystemExit("unknown block type: %s" % t)
 

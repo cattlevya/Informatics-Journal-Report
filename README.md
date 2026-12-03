@@ -27,15 +27,16 @@ Spesifikasi Teknis Format:
   - Huruf kapital penuh (ALL-CAPS), Times New Roman 12 pt, tebal (bold), rata tengah (center).
   - Istilah asing/Inggris pada judul wajib dicetak miring tebal (bold italic).
   - Terletak tepat di batas margin atas tanpa baris kosong di atasnya.
-- Logo Institusi: Logo resmi Unsoed transparan di tengah halaman sampul dengan ukuran 5.5 cm x 5.5 cm.
+- Logo Institusi: Logo resmi Unsoed transparan di tengah halaman sampul dengan ukuran 5.0 cm x 5.0 cm.
 - Identitas Institusi Sampul: Bagian bawah memuat Kementerian Pendidikan Tinggi, Sains, dan Teknologi, Universitas Jenderal Soedirman, Fakultas Teknik, Jurusan Informatika, Purbalingga, serta tahun penyusunan.
 - Penomoran Halaman:
   - Halaman sampul tidak menampilkan nomor halaman.
-  - Bagian awal (halaman pengesahan, pernyataan keaslian, kata pengantar, abstrak, daftar isi/tabel/gambar): menggunakan angka Romawi kecil (`i`, `ii`, `iii`, ...) di sudut kanan atas header.
-  - Bagian pokok (BAB I hingga BAB V) dan daftar pustaka: menggunakan angka Arab (`1`, `2`, `3`, ...) di sudut kanan atas header. Halaman pertama setiap bab tidak menampilkan nomor pada header.
-  - Seluruh footer dikosongkan mutlak (`is_linked_to_previous = False`) untuk mencegah nomor halaman ganda di bawah.
-- Tipografi Heading:
-  - Seluruh tingkatan judul bab dan subbab menggunakan Times New Roman 12 pt tebal (bold). Tidak ada ukuran font yang membesar secara berlebihan.
+  - Bagian awal (halaman pengesahan, pernyataan keaslian, kata pengantar, abstrak, daftar isi/tabel/gambar): menggunakan angka Romawi kecil (`i`, `ii`, `iii`, ...) di **tengah bawah (footer center)**.
+  - Bagian pokok (BAB I hingga BAB V) dan daftar pustaka: menggunakan angka Arab (`1`, `2`, `3`, ...) dimulai dari `1` pada BAB I di **tengah bawah (footer center)**. Halaman pertama setiap bab menyembunyikan nomor halaman (`different_first_page_header_footer = True`).
+  - Seluruh header dikosongkan mutlak (`is_linked_to_previous = False`) untuk mencegah nomor halaman ganda.
+- Tipografi & Native Word Styles:
+  - Memakai style bawaan Word (`Heading 1`, `Heading 2`, `Heading 3`, `Caption`, `TOC 1-3`, `Table of Figures`) dengan Times New Roman hitam yang seragam.
+  - Daftar Isi (`TOC \o "1-3" \h \z \u`), Daftar Tabel (`TOC \h \z \c "Tabel"`), Daftar Gambar (`TOC \h \z \c "Gambar"`), dan Daftar Lampiran (`TOC \h \z \c "Lampiran"`) ter-link otomatis ke heading, caption ber-field `SEQ`, dan rujukan teks (`REF`), serta otomatis diperbarui via Word COM saat build.
 - Format Tabel:
   - Tabel tiga garis formal akademik (garis batas atas, garis bawah header, dan garis penutup bawah tabel; tanpa garis vertikal).
   - Header tabel berlatar abu-abu muda (`#F1F5F9`), teks tebal rata tengah, dan berulang di setiap halaman baru (`w:tblHeader`).
@@ -96,8 +97,8 @@ Spesifikasi Teknis Format:
 | Peruntukan | KP, Skripsi, TA, Proposal, Tugas Besar, Praktikum | Publikasi artikel ilmiah SINTA |
 | Kolom | 1 kolom | 2 kolom |
 | Margin Kertas | 4-4-3-3 (Kiri 4 cm, Atas 4 cm, Kanan 3 cm, Bawah 3 cm) | 2.5 cm di seluruh sisi |
-| Desain Sampul | Piramida terbalik ALL-CAPS 12 pt bold italic, logo Unsoed 5.5 cm | Kotak judul artikel, lisensi CC-BY, metadata submit |
-| Penomoran Halaman | Romawi kecil di header awal, Arab di header bab pokok | Nomor halaman artikel jurnal di footer bergaris |
+| Desain Sampul | Piramida terbalik ALL-CAPS 12 pt bold italic, logo Unsoed 5.0 cm | Kotak judul artikel, lisensi CC-BY, metadata submit |
+| Penomoran Halaman | Romawi kecil di tengah bawah (awal), Arab di tengah bawah & hide di halaman 1 tiap BAB | Nomor halaman artikel jurnal di footer bergaris |
 | Halaman Pelengkap | Pengesahan, Pernyataan, Kata Pengantar, Daftar Isi/Tabel/Gambar | Tidak ada (langsung naskah jurnal) |
 | Gaya Sitasi | APA Style (Author-Date, hanging indent 1.27 cm) | IEEE Style (`[1]`, `[2]`, nomor urut) |
 | Persamaan Matematika | Native OMML Word (`<m:oMath>`) | Native OMML Word (`<m:oMath>`) |
@@ -126,8 +127,10 @@ Informatics-Journal-Report/
 │   └── jutif_paper.example.json              # Contoh input JSON naskah jurnal JUTIF
 ├── generators/
 │   ├── __init__.py
-│   ├── academic_builder.py           # Mesin builder laporan akademik Unsoed
-│   └── jutif_builder.py              # Mesin builder naskah jurnal JUTIF
+│   ├── academic_builder.py           # Mesin builder laporan akademik Unsoed (Native Styles & Fields)
+│   ├── jutif_builder.py              # Mesin builder naskah jurnal JUTIF
+│   ├── word_postprocess.py           # Auto-update TOC/Caption/Page via Word COM
+│   └── docx_qa.py                    # Validator OOXML, style, & field links
 ├── build.py                          # CLI generator terpadu
 ├── requirements.txt
 ├── LICENSE

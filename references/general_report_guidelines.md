@@ -40,17 +40,22 @@ Pedoman ini mengkodifikasi standar tata letak, tipografi, dan struktur dokumen r
 
 ---
 
-## 3. Penomoran Halaman Bebas Duplikasi
-- **Sampul Depan (Cover)**: Tanpa nomor halaman (*Different First Page*).
+## 3. Penomoran Halaman Tengah Bawah & Hide di Awal Bab
+- **Sampul Depan (Cover)**: Tanpa nomor halaman (*Different First Page* & header/footer kosong mutlak).
 - **Bagian Awal (Pelengkap)**:
-  - Angka Romawi kecil (**i, ii, iii, iv, ...**) di **Sudut Kanan Atas (*Header Right*)**.
-  - Footer diputus (`is_linked_to_previous = False`) dan dikosongkan mutlak agar tidak muncul nomor halaman ganda di bawah.
+  - Angka Romawi kecil (**i, ii, iii, iv, ...**) di **Tengah Bawah (*Footer Center*)**.
+  - Header diputus (`is_linked_to_previous = False`) dan dikosongkan mutlak agar tidak muncul nomor halaman ganda di atas.
 - **Bagian Pokok (BAB I sampai selesai) & Bagian Akhir**:
-  - Angka Arab (**1, 2, 3, ...**) di **Sudut Kanan Atas (*Header Right*)**.
-  - Halaman pertama setiap bab baru memiliki penomoran tersembunyi (*Different First Page Header/Footer* tanpa nomor di halaman awal bab).
-  - Footer tetap kosong di seluruh seksi.
+  - Angka Arab (**1, 2, 3, ...**) dimulai dari `1` di `BAB I`, diletakkan di **Tengah Bawah (*Footer Center*)**.
+  - Halaman pertama setiap bab baru memiliki penomoran tersembunyi (*Different First Page Header/Footer* tanpa nomor di halaman pembuka bab).
+  - Header tetap kosong di seluruh bab.
 - **Lampiran**:
-  - Di header kiri tertulis `Lampiran X.` dan di header kanan nomor halaman kontinu.
+  - Di header kiri tertulis `Lampiran X.` dan nomor halaman tetap di **Tengah Bawah (*Footer Center*)**, dengan halaman pembuka lampiran disembunyikan (`Different First Page`).
+
+## 3A. Style Bawaan Word & Tautan Otomatis
+- **Heading 1 / Heading 2 / Heading 3**: Times New Roman 12 pt Bold hitam, digunakan di seluruh bab dan subbab agar terhubung ke Navigation Pane dan Daftar Isi (`TOC \o "1-3" \h \z \u`).
+- **Caption**: Style `Caption` + field `SEQ` (`Gambar`, `Tabel`, `Lampiran`) + Bookmark (`_Ref_...`), terhubung ke Daftar Tabel (`TOC \h \z \c "Tabel"`), Daftar Gambar (`TOC \h \z \c "Gambar"`), Daftar Lampiran (`TOC \h \z \c "Lampiran"`), serta rujukan teks `REF`.
+- **TOC 1-3 & Table of Figures**: Dikalibrasi dengan `right_indent` 1,27 cm (720 dxa) dan *dot-leader right tab stop* di 14,0 cm (7.937 dxa) agar judul panjang tidak menabrak nomor halaman.
 
 ---
 

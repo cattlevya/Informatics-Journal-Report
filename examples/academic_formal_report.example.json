@@ -1,6 +1,7 @@
 {
   "doc_type": "LAPORAN KERJA PRAKTIK",
   "title": "Rancang Bangun Sistem Digitalisasi *Assessment* Peralatan Utama Pembangkit Listrik dengan Fitur *Auto-Threshold* dan Alur Validasi oleh *Validator*",
+  "title_en": "Design and Implementation of a Main Power Plant Equipment *Assessment* Digitalization System with *Auto-Threshold* and *Validator* Approval Workflow",
   "title_lines": [
     "RANCANG BANGUN SISTEM DIGITALISASI *ASSESSMENT* PERALATAN UTAMA",
     "PEMBANGKIT LISTRIK DENGAN FITUR *AUTO-THRESHOLD*",
@@ -45,7 +46,7 @@
     "Dalam pelaksanaan dan penyusunan laporan ini, penulis memperoleh banyak bimbingan, arahan, dan dukungan dari berbagai pihak. Oleh karena itu, penulis menyampaikan rasa terima kasih dan penghargaan yang setinggi-tingginya kepada Dekan Fakultas Teknik, Ketua Jurusan Informatika, Dosen Pembimbing, Pembimbing Lapangan beserta seluruh tim pengembang di instansi mitra, serta keluarga tercinta yang senantiasa mendoakan.",
     "Penulis menyadari bahwa laporan ini masih memiliki ruang penyempurnaan. Kritik dan saran yang membangun senantiasa diharapkan guna perbaikan pada masa mendatang."
   ],
-  "abstract": "Peralatan utama pembangkit listrik memerlukan pemeliharaan prediktif berbasis evaluasi kondisi berkala untuk mencegah pemadaman tak terencana (*unplanned outage*). Proses pengujian konvensional kerap menghadapi kendala fragmentasi berkas laporan pengujian dan risiko kesalahan pembacaan ambang batas batas deviasi (*threshold*). Penelitian ini merekayasa sistem informasi digitalisasi *assessment* berbasis web yang mengintegrasikan kalkulasi *auto-threshold* otomatis berdasarkan standar IEEE/CIGRE serta menerapkan alur validasi bertingkat oleh validator tersertifikasi. Sistem dikembangkan menggunakan arsitektur *full-stack* modern berbasis TypeScript, Next.js, TypeORM, dan basis data relasional. Evaluasi sistem menunjukkan akurasi kalkulasi status evaluasi mencapai 100% dan efisiensi waktu siklus verifikasi meningkat signifikan.",
+  "abstract": "Peralatan utama pembangkit listrik memerlukan pemeliharaan prediktif berbasis evaluasi kondisi berkala untuk mencegah pemadaman tak terencana (*unplanned outage*). Proses pengujian konvensional kerap menghadapi kendala fragmentasi berkas laporan pengujian dan risiko kesalahan pembacaan ambang batas deviasi (*threshold*). Penelitian ini merekayasa sistem informasi digitalisasi *assessment* berbasis web yang mengintegrasikan kalkulasi *auto-threshold* otomatis berdasarkan standar IEEE/CIGRE serta menerapkan alur validasi bertingkat oleh *validator* tersertifikasi. Sistem dikembangkan menggunakan arsitektur *full-stack* modern berbasis TypeScript, Next.js, TypeORM, dan basis data relasional. Evaluasi sistem menunjukkan akurasi kalkulasi status evaluasi mencapai 100% dan efisiensi waktu siklus verifikasi meningkat signifikan.",
   "keywords": [
     "Evaluasi Kondisi",
     "Peralatan Utama",
@@ -53,52 +54,18 @@
     "Alur Validasi",
     "Rekayasa Perangkat Lunak"
   ],
-  "table_of_contents": [
-    {"level": 1, "title": "HALAMAN JUDUL", "page": "i"},
-    {"level": 1, "title": "PERNYATAAN KEASLIAN", "page": "ii"},
-    {"level": 1, "title": "LEMBAR PENGESAHAN", "page": "iii"},
-    {"level": 1, "title": "KATA PENGANTAR", "page": "iv"},
-    {"level": 1, "title": "ABSTRAK", "page": "v"},
-    {"level": 1, "title": "DAFTAR ISI", "page": "vi"},
-    {"level": 1, "title": "DAFTAR TABEL", "page": "vii"},
-    {"level": 1, "title": "DAFTAR GAMBAR", "page": "viii"},
-    {"level": 1, "title": "BAB I. PENDAHULUAN", "page": "1"},
-    {"level": 2, "title": "1.1. Latar Belakang", "page": "1"},
-    {"level": 2, "title": "1.2. Perumusan Masalah", "page": "2"},
-    {"level": 2, "title": "1.3. Batasan Masalah", "page": "3"},
-    {"level": 2, "title": "1.4. Tujuan Kegiatan", "page": "3"},
-    {"level": 2, "title": "1.5. Manfaat Kegiatan", "page": "4"},
-    {"level": 2, "title": "1.6. Waktu dan Tempat Pelaksanaan", "page": "4"},
-    {"level": 1, "title": "BAB II. TINJAUAN PUSTAKA", "page": "5"},
-    {"level": 2, "title": "2.1. Peralatan Utama Pembangkit Listrik", "page": "5"},
-    {"level": 2, "title": "2.2. Evaluasi Ambang Batas (*Threshold*)", "page": "6"},
-    {"level": 2, "title": "2.3. Rekayasa Perangkat Lunak Berbasis Web", "page": "8"},
-    {"level": 1, "title": "BAB III. METODOLOGI DAN PELAKSANAAN", "page": "10"},
-    {"level": 2, "title": "3.1. Profil Instansi Tempat Kerja Praktik", "page": "10"},
-    {"level": 2, "title": "3.2. Metode Pelaksanaan Rekayasa", "page": "11"},
-    {"level": 2, "title": "3.3. Analisis Kebutuhan Sistem", "page": "12"},
-    {"level": 1, "title": "BAB IV. HASIL DAN PEMBAHASAN", "page": "15"},
-    {"level": 2, "title": "4.1. Implementasi Antarmuka Sistem", "page": "15"},
-    {"level": 2, "title": "4.2. Algoritma Kalkulasi *Auto-Threshold*", "page": "18"},
-    {"level": 2, "title": "4.3. Pengujian Fungsional dan Kualitas", "page": "21"},
-    {"level": 1, "title": "BAB V. PENUTUP", "page": "24"},
-    {"level": 2, "title": "5.1. Kesimpulan", "page": "24"},
-    {"level": 2, "title": "5.2. Saran", "page": "25"},
-    {"level": 1, "title": "DAFTAR PUSTAKA", "page": "26"},
-    {"level": 1, "title": "LAMPIRAN", "page": "28"}
+  "abstract_en": "Main power plant equipment requires periodic condition-based predictive maintenance to prevent unplanned outages. Conventional diagnostic workflows frequently suffer from fragmented spreadsheet archives and manual threshold evaluation errors. This work designs and implements a web-based assessment digitalization platform integrating automated threshold calculation aligned with IEEE/CIGRE standards alongside a tiered validator approval workflow. Built on TypeScript, Next.js, TypeORM, and PostgreSQL, functional evaluation confirms 100% status classification accuracy and substantially faster technical verification cycles.",
+  "keywords_en": [
+    "Condition Assessment",
+    "Power Plant Equipment",
+    "Auto-Threshold",
+    "Validation Workflow",
+    "Software Engineering"
   ],
-  "list_of_tables": [
-    {"level": 1, "title": "Tabel 1. Perbandingan Karakteristik Pengujian", "page": "7"},
-    {"level": 1, "title": "Tabel 2. Hasil Pengujian Fungsional Sistem", "page": "22"}
-  ],
-  "list_of_figures": [
-    {"level": 1, "title": "Gambar 1. Arsitektur Komponen Sistem Informasi", "page": "13"},
-    {"level": 1, "title": "Gambar 2. Diagram Alir Mekanisme *Auto-Threshold*", "page": "19"}
-  ],
-  "list_of_appendices": [
-    {"level": 1, "title": "Lampiran 1. Log Aktivitas Harian Kerja Praktik", "page": "28"},
-    {"level": 1, "title": "Lampiran 2. Kode Sumber Algoritma Validasi", "page": "30"}
-  ],
+  "include_toc": true,
+  "include_list_of_tables": true,
+  "include_list_of_figures": true,
+  "include_list_of_appendices": true,
   "chapters": [
     {
       "num": "BAB I",
@@ -110,11 +77,15 @@
         },
         {
           "type": "paragraph",
-          "text": "Keandalan sistem pembangkit tenaga listrik merupakan pilar fundamental dalam menjamin stabilitas pasokan energi nasional. Peralatan utama seperti transformator daya tenaga tinggi, generator sinkron, dan turbin uap beroperasi secara terus-menerus di bawah beban termal, elektrikal, dan mekanikal yang berat. Kegagalan operasional yang tidak terantisipasi pada salah satu peralatan tersebut dapat memicu pemadaman darurat (*unplanned outage*) yang merugikan secara finansial dan operasional."
+          "text": "Keandalan sistem pembangkit tenaga listrik merupakan pilar fundamental dalam menjamin stabilitas pasokan energi nasional. Peralatan utama seperti transformator daya tegangan tinggi, generator sinkron, dan turbin uap beroperasi secara terus-menerus di bawah beban termal, elektrikal, dan mekanikal yang berat. Kegagalan operasional yang tidak terantisipasi pada salah satu peralatan tersebut dapat memicu pemadaman darurat (*unplanned outage*) yang merugikan secara finansial dan operasional."
         },
         {
           "type": "paragraph",
           "text": "Untuk memitigasi risiko tersebut, kegiatan pemeliharaan prediktif (*predictive maintenance*) dan penilaian kesehatan aset (*asset health index assessment*) dilakukan secara berkala. Berbagai pengujian diagnostik seperti analisis gas terlarut (*Dissolved Gas Analysis*), pengukuran tahanan isolasi, dan pengujian tegangan tembus minyak dilakukan oleh regu pengujian di lapangan. Namun demikian, rekapitulasi data hasil uji di masa lalu kerap terdokumentasi dalam lembar kerja (*spreadsheet*) mandiri yang terfragmentasi, sehingga memperlambat pengambilan keputusan teknis."
+        },
+        {
+          "type": "paragraph",
+          "text": "Transformasi digital pada pengelolaan data pengujian memungkinkan setiap parameter ukur dievaluasi secara konsisten, ditelusuri historinya melalui *audit trail*, serta diverifikasi lintas tingkat jabatan sebelum rekomendasi pemeliharaan diterbitkan. Dengan pemusatan repositori data aset dan otomatisasi aturan batas aman, potensi kesalahan interpretasi manusia dapat ditekan secara substansial."
         },
         {
           "type": "heading2",
@@ -122,7 +93,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Berdasarkan latar belakang tersebut, perumusan masalah dalam kegiatan ini adalah bagaimana merancang dan membangun sistem informasi digitalisasi *assessment* peralatan utama pembangkit listrik yang mampu mengotomatisasi evaluasi ambang batas (*auto-threshold*) serta mengamankan integritas data melalui alur validasi bertingkat."
+          "text": "Berdasarkan latar belakang tersebut, perumusan masalah dalam kegiatan ini adalah bagaimana merancang dan membangun sistem informasi digitalisasi *assessment* peralatan utama pembangkit listrik yang mampu mengotomatisasi evaluasi ambang batas (*auto-threshold*) serta mengamankan integritas data melalui alur validasi bertingkat oleh *validator*."
         },
         {
           "type": "heading2",
@@ -138,7 +109,8 @@
           "items": [
             "Fokus evaluasi kondisi dibatasi pada peralatan utama transformator daya dan generator unit pembangkit.",
             "Standar ambang batas yang diimplementasikan mengacu pada konsensus IEEE C57.104 dan pedoman internal pemeliharaan instansi mitra.",
-            "Arsitektur perangkat lunak dikembangkan menggunakan *stack* Next.js, TypeORM, dan basis data relasional."
+            "Arsitektur perangkat lunak dikembangkan menggunakan *stack* Next.js, TypeORM, dan basis data relasional PostgreSQL.",
+            "Hak akses pengguna terbagi menjadi operator pengujian lapangan, *validator* teknis, dan administrator sistem."
           ]
         },
         {
@@ -147,7 +119,23 @@
         },
         {
           "type": "paragraph",
-          "text": "Tujuan pelaksanaan kegiatan ini adalah menghasilkan modul aplikasi digitalisasi yang memfasilitasi penginputan data uji, menghitung skor deviasi ambang batas secara otomatis, dan memfasilitasi peran validator dalam memberikan persetujuan teknis secara terpusat."
+          "text": "Tujuan pelaksanaan kegiatan ini adalah menghasilkan modul aplikasi digitalisasi yang memfasilitasi penginputan data uji, menghitung skor deviasi ambang batas secara otomatis, dan memfasilitasi peran *validator* dalam memberikan persetujuan teknis secara terpusat."
+        },
+        {
+          "type": "heading2",
+          "text": "1.5. Manfaat Kegiatan"
+        },
+        {
+          "type": "paragraph",
+          "text": "Manfaat yang diperoleh dari implementasi sistem ini adalah percepatan siklus pelaporan hasil inspeksi aset, peningkatan akurasi pembacaan kondisi kritis peralatan, serta ketersediaan arsip riwayat pengujian yang terstruktur untuk keperluan audit pemeliharaan."
+        },
+        {
+          "type": "heading2",
+          "text": "1.6. Waktu dan Tempat Pelaksanaan"
+        },
+        {
+          "type": "paragraph",
+          "text": "Kegiatan Kerja Praktik dilaksanakan selama periode enam pekan pada unit rekayasa perangkat lunak pemeliharaan pembangkit listrik. Seluruh tahapan analisis kebutuhan, implementasi fitur, dan pengujian bersama pembimbing lapangan didokumentasikan secara berkala sebagaimana tercantum pada Lampiran 1."
         }
       ]
     },
@@ -170,20 +158,33 @@
         },
         {
           "type": "paragraph",
-          "text": "Apabila nilai deviasi melampaui batas yang diizinkan, algoritma evaluasi akan secara otomatis mengklasifikasikan kondisi aset ke dalam kategori *Normal*, *Alert*, atau *Danger*."
+          "text": "Apabila nilai deviasi melampaui batas yang diizinkan, algoritma evaluasi akan secara otomatis mengklasifikasikan kondisi aset ke dalam kategori *Normal*, *Alert*, atau *Danger* sesuai rincian pada Tabel 1."
         },
         {
           "type": "table",
+          "id": "tab_threshold",
           "table_num": 1,
-          "caption": "Karakteristik Klasifikasi Ambang Batas Pengujian",
+          "caption": "Karakteristik Klasifikasi Ambang Batas Pengujian Peralatan Utama Pembangkit Listrik (*Threshold Classification*)",
           "col_widths": [1800, 2400, 3737],
           "headers": ["Status Kondisi", "Rentang Deviasi", "Tindakan Rekomendasi (*Action*)"],
           "rows": [
-            ["*Normal*", "< 10.0%", "Operasional normal dan monitoring rutin"],
+            ["*Normal*", "< 10.0%", "Operasional normal dan *monitoring* rutin"],
             ["*Alert*", "10.0% – 25.0%", "Pengujian ulang dalam 30 hari kalender"],
-            ["*Danger*", "> 25.0%", "Investigasi segera dan de-rating beban"]
+            ["*Danger*", "> 25.0%", "Investigasi segera dan *de-rating* beban"]
           ],
           "source": "Standar Pemeliharaan Aset Pembangkit Listrik (2026)"
+        },
+        {
+          "type": "heading2",
+          "text": "2.2. Arsitektur Aplikasi Web Modern"
+        },
+        {
+          "type": "paragraph",
+          "text": "Pendekatan pengembangan perangkat lunak berbasis *full-stack* TypeScript meminimalkan ketidaksinkronan tipe data antara antarmuka pengguna dan lapisan logika bisnis di server. Penggunaan *Object-Relational Mapping* (ORM) mendukung pengelolaan skema basis data relasional secara terstruktur melalui berkas migrasi yang terdokumentasi."
+        },
+        {
+          "type": "paragraph",
+          "text": "Selain aspek fungsional, ketertelusuran perubahan status dokumen dari kondisi *draft* hingga *approved* perlu dijaga menggunakan pencatatan identitas pengubah dan stempel waktu (*timestamp*) pada setiap transaksi validasi."
         }
       ]
     },
@@ -198,6 +199,26 @@
         {
           "type": "paragraph",
           "text": "Metode pengembangan perangkat lunak mengadopsi pendekatan *Agile Scrum* yang terbagi ke dalam beberapa siklus iterasi (*sprint*). Setiap siklus mencakup analisis kebutuhan pengguna, perancangan diagram antarmuka, implementasi kode sumber, dan pengujian penerimaan pengguna (*User Acceptance Testing*)."
+        },
+        {
+          "type": "heading2",
+          "text": "3.2. Arsitektur Komponen Sistem"
+        },
+        {
+          "type": "paragraph",
+          "text": "Rancangan arsitektur sistem diilustrasikan pada Gambar 1, yang memisahkan lapisan antarmuka *frontend* Next.js, mesin kalkulasi *auto-threshold* pada sisi server, serta penyimpanan persisten pada basis data PostgreSQL."
+        },
+        {
+          "type": "figure",
+          "id": "fig_arch",
+          "fig_num": 1,
+          "image_path": "assets/architecture.png",
+          "caption": "Arsitektur Komponen Sistem Informasi Digitalisasi *Assessment* Peralatan Utama",
+          "width_cm": 13.5
+        },
+        {
+          "type": "paragraph",
+          "text": "Melalui pemisahan lapisan tersebut, setiap permintaan pembaruan data uji melewati validasi skema sebelum diteruskan ke modul kalkulasi ambang batas dan disimpan sebagai riwayat pengujian."
         }
       ]
     },
@@ -207,22 +228,39 @@
       "content": [
         {
           "type": "heading2",
-          "text": "4.1. Hasil Pengujian Fungsional"
+          "text": "4.1. Alur Mekanisme *Auto-Threshold* dan Validasi"
         },
         {
           "type": "paragraph",
-          "text": "Pengujian fungsional sistem dilakukan menggunakan metode *black-box testing* untuk memverifikasi kesesuaian setiap skenario pengujian dengan kriteria keberhasilan yang ditetapkan."
+          "text": "Mekanisme kalkulasi otomatis dan alur persetujuan berjenjang ditampilkan pada Gambar 2. Data hasil pengukuran yang dimasukkan oleh petugas lapangan langsung dievaluasi terhadap matriks ambang batas IEEE C57.104 sebelum masuk ke antrean peninjauan *validator*."
+        },
+        {
+          "type": "figure",
+          "id": "fig_flow",
+          "fig_num": 2,
+          "image_path": "assets/flowchart.png",
+          "caption": "Diagram Alir Mekanisme *Auto-Threshold* dan Alur Persetujuan *Validator*",
+          "width_cm": 13.5
+        },
+        {
+          "type": "heading2",
+          "text": "4.2. Hasil Pengujian Fungsional"
+        },
+        {
+          "type": "paragraph",
+          "text": "Pengujian fungsional sistem dilakukan menggunakan metode *black-box testing* untuk memverifikasi kesesuaian setiap skenario pengujian dengan kriteria keberhasilan yang ditetapkan, sebagaimana dirangkum pada Tabel 2."
         },
         {
           "type": "table",
+          "id": "tab_testing",
           "table_num": 2,
-          "caption": "Hasil Pengujian Fungsional Modul Utama",
+          "caption": "Hasil Pengujian Fungsional Modul Utama dan Validasi Sistem",
           "col_widths": [1200, 2600, 2600, 1537],
           "headers": ["Kode Uji", "Skenario Pengujian", "Hasil yang Diharapkan", "Status"],
           "rows": [
-            ["TC-01", "Autentikasi validator", "Sesi login aktif dan token JWT tersimpan", "*Passed*"],
+            ["TC-01", "Autentikasi *validator*", "Sesi *login* aktif dan token JWT tersimpan", "*Passed*"],
             ["TC-02", "Kalkulasi *auto-threshold*", "Status evaluasi otomatis berubah sesuai nilai uji", "*Passed*"],
-            ["TC-03", "Validasi form data uji", "Menolak input numerik bernilai negatif", "*Passed*"],
+            ["TC-03", "Validasi *form* data uji", "Menolak *input* numerik bernilai negatif", "*Passed*"],
             ["TC-04", "Ekspor laporan ke PDF", "Dokumen terunduh lengkap dengan tanda tangan digital", "*Passed*"]
           ]
         }
@@ -260,6 +298,7 @@
   ],
   "appendices": [
     {
+      "id": "app_log",
       "num": "Lampiran 1",
       "title": "Log Aktivitas Mingguan Pelaksanaan Kerja Praktik",
       "content": [
